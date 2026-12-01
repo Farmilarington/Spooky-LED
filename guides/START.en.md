@@ -146,7 +146,7 @@ A failed doctor check can mean optional triggers are missing; a failed check com
 
 ## 4. Use it
 
-The online configurator starts in standalone mode for new users. Select a style card, confirm your monitoring mode and two physical LED names, then download. Expand Advanced settings for the full form or JSON preset sharing. Existing router configs are not read by the site.
+The online configurator is a three-screen setup wizard: Style → Router → Download. Select AX3000T to fill its default LED names or Other to enter two physical LED names. Choose No / not sure if you do not use ZMS. It starts in standalone mode. Select a style card, confirm your monitoring mode and two physical LED names, then download. Expand Advanced settings for the full form or JSON preset sharing. Existing router configs are not read by the site.
 
 - **Presets:** choose a style → Apply preset → Save configuration → Restart. Export/import appearance JSON; this is not a full router backup.
 - **Effects:** change each profile's color and effect; save and restart. For hardware preview stop the automatic service first, then choose Preview; start again when finished.

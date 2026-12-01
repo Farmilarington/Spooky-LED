@@ -2,6 +2,8 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- Redesigned browser configurator as a three-screen setup wizard with explicit hardware selection, event preview, readable download summary and install guide. No controller or package changes.
+
 - Usability: preset cards with localized use cases and short fictional lore, standalone-first browser setup, expandable advanced controls and direct first-start guide links. No controller changes or version bump.
 
 - Documentation: concise multilingual download entry points, pinned tested source archive, exact package filenames, beginner installation / setup / removal guides and separate reference manuals.
