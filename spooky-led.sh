@@ -312,6 +312,8 @@ leases_prev=''; leases_ready=0; device_until=0
 internet_bad=0; internet_fail=0; internet_good=0; internet_next=0
 internet_status=unknown
 ipv4_ok() {
+    case "$1" in ''|*[!0-9.]*) return 1;; esac
+    [ "${#1}" -le 15 ] || return 1
     printf '%s\n' "$1" | awk -F. 'NF==4 { for(i=1;i<=4;i++) if($i !~ /^[0-9]+$/ || length($i)>3 || $i>255 || (length($i)>1 && substr($i,1,1)=="0")) exit 1; ok=1 } END { if(!ok) exit 1 }'
 }
 bounded() {
@@ -347,9 +349,8 @@ thermal_sample() {
 }
 device_sample() {
     local now="$1" current mac
-    current=$(awk -v now="$now" 'NF>=4 && $1~/^[0-9]+$/ && ($1==0||$1>now) {m=tolower($2);n=split(m,a,":");if(n!=6)next;for(i=1;i<=6;i++)if(a[i]!~/^[0-9a-f][0-9a-f]$/)next;print m}' "${SPOOKY_DHCP_LEASES:-/tmp/dhcp.leases}" 2>/dev/null | sort -u)
-    # A missing lease file must not create a false alert when it reappears.
-    if [ ! -r "${SPOOKY_DHCP_LEASES:-/tmp/dhcp.leases}" ]; then leases_ready=0;leases_prev='';device_until=0;return;fi
+    current=$(awk -v now="$now" 'NF>=4 && $1~/^[0-9]+$/ && ($1==0||$1>now) {m=tolower($2);n=split(m,a,":");if(n!=6)next;for(i=1;i<=6;i++)if(a[i]!~/^[0-9a-f][0-9a-f]$/)next;print m}' "${SPOOKY_DHCP_LEASES:-/tmp/dhcp.leases}" 2>/dev/null) || { leases_ready=0;leases_prev='';device_until=0;return; }
+    current=$(printf '%s\n' "$current" | sort -u)
     if [ "$leases_ready" = 1 ]; then
         for mac in $current; do
             if ! printf '%s\n' "$leases_prev" | grep -Fxq "$mac"; then

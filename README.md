@@ -127,7 +127,7 @@ Enable `DETECT_CPU`, `DETECT_THERMAL`, `DETECT_DEVICE` or `DETECT_INTERNET` by s
 
 ## Event hooks
 
-`spooky-led event ssh 30` requests an SSH indication for 30 seconds; `spooky-led clear-event` clears it. External scripts can trigger `ssh`, `internet`, `cpu`, `thermal`, `security`, `device`, `update` and `strategy`. These are hooks, not built-in detectors. Optional strategy-change detection is enabled with `STRATEGY_ALERT_SECONDS`. Higher-priority automatic states can override events.
+`spooky-led event ssh 30` requests an SSH indication for 30 seconds; `spooky-led clear-event` clears it. External scripts can trigger `ssh`, `internet`, `cpu`, `thermal`, `security`, `device`, `update` and `strategy`. These commands are external hooks; CPU, thermal, device and internet also have optional automatic detectors. Optional strategy-change detection is enabled with `STRATEGY_ALERT_SECONDS`. Higher-priority automatic states can override events.
 
 ## Uninstall
 

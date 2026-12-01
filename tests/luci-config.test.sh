@@ -10,6 +10,8 @@ for key in $KEYS; do
 done
 valid_value BLUE_LED blue:status
 valid_value MONITOR_MODE standalone
+valid_value INTERNET_TARGET 1.1.1.1
+if valid_value INTERNET_TARGET "$(printf '1.1.1.1\nfoo')" || valid_value INTERNET_TARGET '1.1.1.1;id'; then exit 1; fi
 valid_value NIGHT_START 23:59
 valid_value CUSTOM_STEPS '1 100 0 200'
 for bad in '../test' 'a/b' 'a;id' 'a$(id)' 'a b'; do

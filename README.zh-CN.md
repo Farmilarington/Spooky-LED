@@ -127,7 +127,7 @@ spooky-led show blue heartbeat
 
 ## 外部事件
 
-`spooky-led event ssh 30` 请求显示 SSH 事件 30 秒，`spooky-led clear-event` 清除事件。外部脚本可触发 `ssh`、`internet`、`cpu`、`thermal`、`security`、`device`、`update`、`strategy`。这些是事件接口，不是内置自动检测器。`STRATEGY_ALERT_SECONDS` 可启用策略变更检测。优先级更高的自动状态可覆盖事件。
+`spooky-led event ssh 30` 请求显示 SSH 事件 30 秒，`spooky-led clear-event` 清除事件。外部脚本可触发 `ssh`、`internet`、`cpu`、`thermal`、`security`、`device`、`update`、`strategy`。这些命令是外部事件接口；CPU、温度、设备和网络也支持可选自动检测。`STRATEGY_ALERT_SECONDS` 可启用策略变更检测。优先级更高的自动状态可覆盖事件。
 
 ## 卸载
 

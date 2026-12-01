@@ -37,7 +37,9 @@ valid_value() {
         DEVICE_ALERT_SECONDS) valid_number "$2" 1 3600; return $?;;
         INTERNET_INTERVAL) valid_number "$2" 10 3600; return $?;;
         INTERNET_FAILURES) valid_number "$2" 1 10; return $?;;
-        INTERNET_TARGET) printf "%s\n" "$2" | awk -F. 'NF==4 { for(i=1;i<=4;i++) if($i !~ /^[0-9]+$/ || length($i)>3 || $i>255 || (length($i)>1 && substr($i,1,1)=="0")) exit 1; ok=1 } END { if(!ok) exit 1 }'; return $?;;
+        INTERNET_TARGET) case "$2" in ''|*[!0-9.]*) return 1;; esac
+            [ "${#2}" -le 15 ] || return 1
+            printf "%s\n" "$2" | awk -F. 'NF==4 { for(i=1;i<=4;i++) if($i !~ /^[0-9]+$/ || length($i)>3 || $i>255 || (length($i)>1 && substr($i,1,1)=="0")) exit 1; ok=1 } END { if(!ok) exit 1 }'; return $?;;
         UNKNOWN_AFTER) valid_number "$2" 1 100; return $?;;
         POLL_SECONDS) valid_number "$2" 1 3600; return $?;;
         UBUS_TIMEOUT) valid_number "$2" 1 300; return $?;;
