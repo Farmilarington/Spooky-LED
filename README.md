@@ -30,6 +30,11 @@ The installer copies the controller and configuration and enables the service. S
 
 ## Configuration
 
+### Visual configurator
+
+[Download the standalone configurator](https://raw.githubusercontent.com/Farmilarington/Spooky-LED/main/docs/index.html) (save as `index.html` and open in a browser), or open `docs/index.html` from the ZIP. Choose an event, color and effect, preview it, adjust timings and download `spooky-led.conf`. English, Russian and Chinese are available. No server, router connection or login is required. Back up your old configuration, copy the new file to `/etc/spooky-led.conf` and restart the service. GitHub Pages can optionally serve the `main` branch `/docs` folder.
+
+
 Edit `/etc/spooky-led.conf`. The default profile is:
 
 ```sh

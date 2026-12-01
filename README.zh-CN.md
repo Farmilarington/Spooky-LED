@@ -30,6 +30,11 @@ sh install.sh
 
 ## 配置
 
+### 可视化配置工具
+
+[下载独立配置工具](https://raw.githubusercontent.com/Farmilarington/Spooky-LED/main/docs/index.html)（保存为 `index.html` 后用浏览器打开），或打开压缩包中的 `docs/index.html`。选择事件、颜色、效果和时间，预览后下载 `spooky-led.conf`。支持英语、俄语和简体中文，无需连接路由器、服务器或登录。请备份原配置，将新文件复制到 `/etc/spooky-led.conf`，然后重启服务。也可在 GitHub Pages 中启用 `main` 分支的 `/docs` 目录。
+
+
 编辑 `/etc/spooky-led.conf`。默认配置如下：
 
 ```sh

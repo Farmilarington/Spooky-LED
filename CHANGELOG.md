@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## Unreleased — visual configurator (0.2.0 development)
+
+- Standalone, mobile-friendly browser configurator in English, Russian and Simplified Chinese.
+- Preview all built-in effects; binary GPIO breathing fallback and adjustable custom patterns.
+- Export a complete shell-quoted configuration; copy or download without a backend.
+- Core validation and config export tests in CI; existing router controller unchanged.
+
 
 - Multilingual documentation (English, Russian, Simplified Chinese).
 - Repository artwork, issue templates and BusyBox ash syntax workflow.
