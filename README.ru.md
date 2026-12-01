@@ -1,8 +1,10 @@
 # Spooky LED
 
-**Give your router a heartbeat.**
+![Spooky LED — Give your router a heartbeat](assets/banner.svg)
 
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-00B5E2?logo=openwrt&logoColor=white)](https://openwrt.org/) ![Shell](https://img.shields.io/badge/Shell-ash-4EAA25) ![Status](https://img.shields.io/badge/status-experimental-orange) ![AI](https://img.shields.io/badge/AI-assisted-blueviolet)
+
+[![CI](https://github.com/Farmilarington/Spooky-LED/actions/workflows/syntax.yml/badge.svg)](https://github.com/Farmilarington/Spooky-LED/actions/workflows/syntax.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -13,6 +15,8 @@
 - Цвета, анимации, свои последовательности и ручное управление.
 - Индикация VPN и автоподбора стратегий Zapret.
 - Ночной режим, внешние события и автозапуск.
+
+[Скачать ZIP](https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.zip) · [Сообщить об ошибке](https://github.com/Farmilarington/Spooky-LED/issues/new/choose)
 
 ## Установка
 
@@ -114,3 +118,5 @@ rm -f /tmp/spooky-led.event
 ## Дисклеймер
 
 Идея и требования предложены пользователем. Код и документация созданы с помощью ChatGPT (OpenAI). Неофициальный экспериментальный проект, предоставляется как есть.
+
+[История изменений](CHANGELOG.md) · [Участие в проекте](CONTRIBUTING.md)

@@ -1,8 +1,10 @@
 # Spooky LED
 
-**Give your router a heartbeat.**
+![Spooky LED — Give your router a heartbeat](assets/banner.svg)
 
 [![OpenWrt](https://img.shields.io/badge/OpenWrt-00B5E2?logo=openwrt&logoColor=white)](https://openwrt.org/) ![Shell](https://img.shields.io/badge/Shell-ash-4EAA25) ![Status](https://img.shields.io/badge/status-experimental-orange) ![AI](https://img.shields.io/badge/AI-assisted-blueviolet)
+
+[![CI](https://github.com/Farmilarington/Spooky-LED/actions/workflows/syntax.yml/badge.svg)](https://github.com/Farmilarington/Spooky-LED/actions/workflows/syntax.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
@@ -13,6 +15,8 @@ A configurable LED controller for OpenWrt routers, with optional ZMS / Zapret / 
 - Configurable colors and animations, custom patterns and manual control.
 - Automatic VPN status and Zapret strategy testing indication.
 - Night mode, event hooks and OpenWrt service autostart.
+
+[Download ZIP](https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.zip) · [Report a bug](https://github.com/Farmilarington/Spooky-LED/issues/new/choose)
 
 ## Installation
 
@@ -114,3 +118,5 @@ rm -f /tmp/spooky-led.event
 ## Disclaimer
 
 User-directed project; source code and documentation generated with ChatGPT (OpenAI). Unofficial, experimental software provided as-is.
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

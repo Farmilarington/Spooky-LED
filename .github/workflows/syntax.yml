@@ -1,0 +1,24 @@
+name: Shell syntax
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install BusyBox
+        run: sudo apt-get update && sudo apt-get install -y busybox
+      - name: Validate ash scripts and config
+        run: |
+          for f in spooky-led.sh spooky-led.init install.sh spooky-led.conf; do
+            busybox ash -n "$f" || exit 1
+          done
+      - name: Check documentation assets
+        run: |
+          for f in README.md README.ru.md README.zh-CN.md assets/banner.svg LICENSE; do
+            test -s "$f" || exit 1
+          done

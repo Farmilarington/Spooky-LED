@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+<title id="title">Spooky LED</title><desc id="desc">Give your router a heartbeat. OpenWrt LED controller.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111827"/><stop offset="1" stop-color="#1b2539"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="case" x2="0" y2="1"><stop stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient></defs>
+<rect width="1280" height="640" rx="26" fill="url(#bg)"/>
+<path d="M75 310h230l35-55 39 105 53-170 46 120h110" stroke="#38bdf8" stroke-opacity=".15" stroke-width="5" fill="none"/>
+<g transform="translate(480 55)"><g fill="#cbd5e1"><rect x="17" y="0" width="15" height="160" rx="7"/><rect x="90" y="0" width="15" height="160" rx="7"/><rect x="215" y="0" width="15" height="160" rx="7"/><rect x="288" y="0" width="15" height="160" rx="7"/></g><rect x="0" y="125" width="320" height="95" rx="17" fill="url(#case)"/><rect x="0" y="186" width="320" height="34" rx="12" fill="#64748b"/><g filter="url(#glow)"><circle cx="132" cy="199" r="13" fill="#38bdf8"/><circle cx="160" cy="199" r="13" fill="#fff"/><circle cx="188" cy="199" r="13" fill="#fb923c"/></g><circle cx="132" cy="199" r="5" fill="#38bdf8"/><circle cx="160" cy="199" r="5" fill="#fff"/><circle cx="188" cy="199" r="5" fill="#fb923c"/></g>
+<text x="640" y="395" text-anchor="middle" fill="#f8fafc" font-family="Verdana, sans-serif" font-size="96" font-weight="bold" letter-spacing="9">SPOOKY LED</text>
+<text x="640" y="456" text-anchor="middle" fill="#bacbe0" font-family="Verdana, sans-serif" font-size="33">Give your router a heartbeat.</text>
+<text x="640" y="540" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="24">OPENWRT / ZMS / STEER</text></svg>
