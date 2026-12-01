@@ -27,6 +27,39 @@ Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHu
 
 **After installation:** open LuCI → Services → Spooky LED, select your LED channels and monitoring mode, save, then restart. [Full first-start instructions](guides/START.en.md#setup).
 
+<details>
+<summary>Six presets and their stories</summary>
+
+## Find your style
+
+**Heartbeat** — The everyday choice. Blue heartbeat, white testing, fast orange warning.
+
+*Something in the machine is alive.*
+
+**Ghost** — For a calmer setup. White breathing, white testing wave, double orange error flash.
+
+*The ghost is in the shell.*
+
+**Stealth** — For bedrooms and dark setups. Normal and testing stay dark; a short orange pulse signals an error.
+
+*Seen by nobody. Listening to nothing but its own status.*
+
+**Cyberpunk** — For a custom desk or field rig. Irregular blue pulses, white testing wave, triple orange error flash.
+
+*Night City called. Your router declined the connection.*
+
+**Minimal** — For people who want readable status without constant flashing. Solid blue, slow white testing, solid orange error.
+
+*Less light, more signal.*
+
+**Network Monitor** — For watching interface link/activity. Blue netdev, white testing heartbeat, fast orange error. Requires the netdev trigger.
+
+*A heartbeat measured in packets.*
+
+Presets change the four main profiles, not the monitoring mode or additional event profiles. White enables both channels; actual color depends on hardware. Stealth is not a universal lights-off switch. Network Monitor requires netdev.
+
+</details>
+
 [Step-by-step guide](guides/START.en.md) · [All settings and effects](guides/REFERENCE.en.md) · [Build guide](packaging/README.md) · [Report a problem](https://github.com/Farmilarington/Spooky-LED/issues/new/choose) · [Changelog](CHANGELOG.md)
 
 [License: MIT](LICENSE). Unofficial AI-assisted project (ChatGPT/OpenAI), provided as-is.

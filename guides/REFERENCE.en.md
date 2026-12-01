@@ -31,6 +31,34 @@ For other routers, set `BLUE_LED` and `ORANGE_LED` to names under `/sys/class/le
 
 Choose Heartbeat, Ghost, Stealth, Cyberpunk, Minimal or Network Monitor in LuCI or the online configurator. Export appearance as JSON or paste a shared preset. Imports accept only LED colors, effects and timings; hardware names, VPN settings, detector switches and network addresses stay unchanged. Presets update the form only; review and save explicitly. Network Monitor requires the netdev trigger. RGB hardware is not supported by this two-channel controller.
 
+## Find your style
+
+**Heartbeat** — The everyday choice. Blue heartbeat, white testing, fast orange warning.
+
+*Something in the machine is alive.*
+
+**Ghost** — For a calmer setup. White breathing, white testing wave, double orange error flash.
+
+*The ghost is in the shell.*
+
+**Stealth** — For bedrooms and dark setups. Normal and testing stay dark; a short orange pulse signals an error.
+
+*Seen by nobody. Listening to nothing but its own status.*
+
+**Cyberpunk** — For a custom desk or field rig. Irregular blue pulses, white testing wave, triple orange error flash.
+
+*Night City called. Your router declined the connection.*
+
+**Minimal** — For people who want readable status without constant flashing. Solid blue, slow white testing, solid orange error.
+
+*Less light, more signal.*
+
+**Network Monitor** — For watching interface link/activity. Blue netdev, white testing heartbeat, fast orange error. Requires the netdev trigger.
+
+*A heartbeat measured in packets.*
+
+Presets change the four main profiles, not the monitoring mode or additional event profiles. White enables both channels; actual color depends on hardware. Stealth is not a universal lights-off switch. Network Monitor requires netdev.
+
 ## Effects
 
 | Effect | Description |

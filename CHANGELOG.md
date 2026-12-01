@@ -2,6 +2,8 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- Usability: preset cards with localized use cases and short fictional lore, standalone-first browser setup, expandable advanced controls and direct first-start guide links. No controller changes or version bump.
+
 - Documentation: concise multilingual download entry points, pinned tested source archive, exact package filenames, beginner installation / setup / removal guides and separate reference manuals.
 
 - Maintenance: unify startup checks across installation methods; preserve manual upgrade service choices, limit crash respawns, declare LuCI jshn dependency and align validation.

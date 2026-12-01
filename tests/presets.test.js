@@ -14,4 +14,8 @@ for(const [key,value] of [['BLUE_LED','evil'],['MONITOR_MODE','standalone'],['DE
 }
 assert.throws(()=>run('presetParse("not json")'));
 assert.equal(run('Object.keys(presetParse(presetMake({NORMAL_COLOR:"blue",BLUE_LED:"x",DETECT_CPU:"1"}))).join()'),"NORMAL_COLOR");
+for(const lang of ['en','ru','zh']){
+ assert.equal(run('presetLore['+JSON.stringify(lang)+'].map(x=>x[0]).join()'),run('presetNames.join()'));
+ assert.equal(run('presetLore['+JSON.stringify(lang)+'].every(x=>x.length===3&&x.every(Boolean))'),true);
+}
 console.log('Preset validation and preservation passed');

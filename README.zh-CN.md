@@ -27,6 +27,39 @@ OpenWrt LED 控制器：灯光效果、可选 ZMS / Zapret / Steer 集成、本�
 
 **安装后：** LuCI → 服务 → Spooky LED → 选择 LED 和监控模式 → 保存 → 重启。[首次配置步骤](guides/START.zh-CN.md#setup)。
 
+<details>
+<summary>六种预设与故事</summary>
+
+## 选择你的风格
+
+**Heartbeat** — 日常使用。蓝色心跳、测试时白色呼吸、故障时橙色快闪。
+
+*机器内部似乎有什么活着。*
+
+**Ghost** — 安静的桌面。白色呼吸、测试时白色波动、故障时橙色双闪。
+
+*幽灵住进了外壳。*
+
+**Stealth** — 适合卧室和暗光环境。正常与测试时熄灭，故障时橙色短脉冲。
+
+*无人看见，却始终值守。*
+
+**Cyberpunk** — 适合个性化设备。蓝色不规则脉冲、测试时白色波动、故障时橙色三闪。
+
+*夜之城来电，路由器拒绝连接。*
+
+**Minimal** — 适合不喜欢持续闪烁的人。蓝色常亮、测试时白色慢闪、故障时橙色常亮。
+
+*更少灯光，更多信息。*
+
+**Network Monitor** — 观察网络接口链路和活动。蓝色 netdev、测试时白色心跳、故障时橙色快闪。需支持 netdev 触发器。
+
+*用数据包测量心跳。*
+
+预设修改四个主要配置，不修改监控模式或其他事件。白色启用两个通道，实际颜色取决于硬件。Stealth 不会关闭所有其他事件。Network Monitor 需要 netdev。
+
+</details>
+
 [逐步安装指南](guides/START.zh-CN.md) · [全部设置与效果](guides/REFERENCE.zh-CN.md) · [软件包构建](packaging/README.md) · [报告问题](https://github.com/Farmilarington/Spooky-LED/issues/new/choose) · [更新日志](CHANGELOG.md)
 
 [MIT 许可证](LICENSE)。ChatGPT（OpenAI）辅助开发的非官方项目，按现状提供。
