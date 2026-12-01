@@ -16,7 +16,7 @@ for led in blue:status yellow:status; do
 done
 B="$SPOOKY_LED_ROOT/blue:status"
 Y="$SPOOKY_LED_ROOT/yellow:status"
-ctl() { sh spooky-led.sh "$@"; }
+ctl() { busybox ash spooky-led.sh "$@"; }
 [ "$(ctl state)" = normal ]
 ctl show blue steady
 [ "$(cat "$B/brightness")" = 1 ]
