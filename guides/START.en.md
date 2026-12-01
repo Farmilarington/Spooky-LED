@@ -124,7 +124,7 @@ Already downloaded the source ZIP? Extract it on your computer, rename the extra
 2. Under Settings, choose two distinct physical LED channels. On AX3000T the usual names are `blue:status` and `yellow:status`. On other models use the detected-pair button if offered or select manually. Do not select Wi-Fi radio LEDs. If the device has only one LED or no valid pair, stop here; this version does not support it.
 3. Set `MONITOR_MODE`: `standalone` without ZMS, `zms` only if you have compatible ZMS/Steer. Leave the other defaults initially.
 4. Pick Heartbeat or Minimal. Review hardware diagnostics and missing triggers. A color called white enables both channels; actual color depends on hardware.
-5. Click **Save configuration**, then **Restart** (separate button). Enable autostart if desired. Reload status and check the LED. The form does not automatically apply a preset.
+5. In the redesigned interface click **Save and restart**; in the older interface click **Save configuration**, then **Restart**. Enable autostart if desired. Use Save only to leave a stopped service stopped. Check the service status and LED.
 
 No LuCI? Run the read-only commands:
 
@@ -148,7 +148,7 @@ A failed doctor check can mean optional triggers are missing; a failed check com
 
 The online configurator is a three-screen setup wizard: Style → Router → Download. Select AX3000T to fill its default LED names or Other to enter two physical LED names. Choose No / not sure if you do not use ZMS. It starts in standalone mode. Select a style card, confirm your monitoring mode and two physical LED names, then download. Expand Advanced settings for the full form or JSON preset sharing. Existing router configs are not read by the site.
 
-- **Presets:** choose a style → Apply preset → Save configuration → Restart. Export/import appearance JSON; this is not a full router backup.
+- **Presets:** click a style card → Save and restart (older interface: Apply preset first). Export/import appearance JSON; this is not a full router backup.
 - **Effects:** change each profile's color and effect; save and restart. For hardware preview stop the automatic service first, then choose Preview; start again when finished.
 - **Detectors:** leave disabled initially. Enable individually only after normal LED operation is confirmed. ICMP probes an external IP if enabled; DHCP alerts do not represent every connected device.
 - **Online configurator:** [open the site](https://farmilarington.github.io/Spooky-LED/) to preview and export a complete config. It does not communicate with the router. Back up the current config before replacing it, upload the generated file as /tmp/spooky-led.conf and then use SSH: `cp /tmp/spooky-led.conf /etc/spooky-led.conf && chmod 600 /etc/spooky-led.conf`. Review LED names and mode before restart.

@@ -11,7 +11,7 @@ Open **Services → Spooky LED**. If the menu is missing, sign out and back in; 
 
 - English, Russian and Simplified Chinese interface selected from the LuCI/browser language.
 - Edit all 46 configuration values, view available physical LED names and triggers, manage service and autostart.
-- Save creates a root-only backup at `/etc/spooky-led.conf.bak`; restart explicitly to apply. The UI writes literal assignments only and replaces custom shell expressions/comments.
+- Save creates a root-only backup at `/etc/spooky-led.conf.bak`. The redesigned view offers Save and restart, Save only, and Discard edits. Save and restart may start a stopped service; Save only does not request a restart. Older packages use separate Save and Restart buttons. The UI writes literal assignments only and replaces custom shell expressions/comments.
 - Stop automatic control before hardware preview; preview uses saved LED names and timings. Start again to resume automatic control.
 - Select two distinct physical status LED channels. Do not select radio LEDs accidentally.
 - RPC permissions grant only fixed methods and separate read/write access. No arbitrary command or filesystem RPC grants.
