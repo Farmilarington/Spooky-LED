@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — hardware discovery (0.4.0 development)
+## Unreleased — automatic events (0.5.0 development)
+
+- Opt-in CPU, thermal, DHCP lease and ICMP endpoint detectors with priority arbitration, hysteresis and debounce.
+- All detectors off by default; old configurations retained. No client identifiers logged.
+- Updated browser and LuCI settings, simulated detector tests and multilingual documentation.
 
 - Read-only `leds`, `detect` and `doctor` commands with conservative pair detection.
 - LuCI hardware report, suggested LED pair and per-profile trigger compatibility.

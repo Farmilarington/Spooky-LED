@@ -305,8 +305,102 @@ active_event() {
     [ "$until" -gt "$now" ] || return 1
     printf '%s\n' "$name"
 }
+# Optional automatic detectors. State is held in memory, never logged with client IDs.
+cpu_prev=''; cpu_hot=0; cpu_pct='unknown'
+thermal_hot=0; thermal_c='unknown'
+leases_prev=''; leases_ready=0; device_until=0
+internet_bad=0; internet_fail=0; internet_good=0; internet_next=0
+internet_status=unknown
+ipv4_ok() {
+    printf '%s\n' "$1" | awk -F. 'NF==4 { for(i=1;i<=4;i++) if($i !~ /^[0-9]+$/ || length($i)>3 || $i>255 || (length($i)>1 && substr($i,1,1)=="0")) exit 1; ok=1 } END { if(!ok) exit 1 }'
+}
+bounded() {
+    case "$1" in ''|*[!0-9]*) return 1;; esac
+    [ "${#1}" -le 6 ] || return 1
+    case "$1" in 0|[1-9]*) :;; *) return 1;; esac
+    [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]
+}
+cpu_sample() {
+    local sample pct
+    sample=$(awk '$1=="cpu" && NF>=5 {t=0;for(i=2;i<=9 && i<=NF;i++) {if($i !~ /^[0-9]+$/)exit 1;t+=$i} printf "%.0f %.0f\n",t,$5+($6+0);ok=1;exit} END {if(!ok)exit 1}' "${SPOOKY_PROC_STAT:-/proc/stat}" 2>/dev/null) || { cpu_prev='';cpu_hot=0;cpu_pct=unknown;return; }
+    if [ -n "$cpu_prev" ]; then
+        pct=$(awk -v old="$cpu_prev" -v new="$sample" 'BEGIN{split(old,a," ");split(new,b," ");d=b[1]-a[1];i=b[2]-a[2];if(d<=0||i<0||i>d)exit 1;printf "%d\n",100*(d-i)/d}') || pct=unknown
+        cpu_pct=$pct
+        if [ "$pct" = unknown ]; then cpu_hot=0
+        elif [ "$pct" -ge "$CPU_THRESHOLD" ]; then cpu_hot=1
+        elif [ "$pct" -le $((CPU_THRESHOLD-5)) ]; then cpu_hot=0; fi
+    fi
+    cpu_prev=$sample
+}
+thermal_sample() {
+    local t
+    t=$(
+        set +f
+        for f in "${SPOOKY_THERMAL_ROOT:-/sys/class/thermal}"/thermal_zone*/temp; do
+            [ -r "$f" ] && cat "$f" 2>/dev/null
+        done | awk '/^-?[0-9]+$/ && $0>=-40000 && $0<=150000 {if(!n||$0>max)max=$0;n++} END{if(n)printf "%d\n",max/1000;else exit 1}'
+    ) || t=unknown
+    thermal_c=$t
+    if [ "$t" = unknown ]; then thermal_hot=0
+    elif [ "$t" -ge "$THERMAL_THRESHOLD" ]; then thermal_hot=1
+    elif [ "$t" -le $((THERMAL_THRESHOLD-5)) ]; then thermal_hot=0; fi
+}
+device_sample() {
+    local now="$1" current mac
+    current=$(awk -v now="$now" 'NF>=4 && $1~/^[0-9]+$/ && ($1==0||$1>now) {m=tolower($2);n=split(m,a,":");if(n!=6)next;for(i=1;i<=6;i++)if(a[i]!~/^[0-9a-f][0-9a-f]$/)next;print m}' "${SPOOKY_DHCP_LEASES:-/tmp/dhcp.leases}" 2>/dev/null | sort -u)
+    # A missing lease file must not create a false alert when it reappears.
+    if [ ! -r "${SPOOKY_DHCP_LEASES:-/tmp/dhcp.leases}" ]; then leases_ready=0;leases_prev='';device_until=0;return;fi
+    if [ "$leases_ready" = 1 ]; then
+        for mac in $current; do
+            if ! printf '%s\n' "$leases_prev" | grep -Fxq "$mac"; then
+                device_until=$((now+DEVICE_ALERT_SECONDS))
+                break
+            fi
+        done
+    fi
+    leases_prev=$current; leases_ready=1
+}
+internet_sample() {
+    local now="$1"
+    [ "$now" -ge "$internet_next" ] || return 0
+    internet_next=$((now+INTERNET_INTERVAL))
+    if ! command -v ping >/dev/null || ! ipv4_ok "$INTERNET_TARGET"; then
+        internet_status=unknown;internet_bad=0;internet_fail=0;internet_good=0;return
+    fi
+    if ping -c 1 -W 2 "$INTERNET_TARGET" >/dev/null 2>&1; then
+        internet_fail=0
+        [ "$internet_good" -ge "$INTERNET_FAILURES" ] || internet_good=$((internet_good+1))
+        if [ "$internet_good" -ge "$INTERNET_FAILURES" ]; then internet_bad=0;internet_status=reachable;fi
+    else
+        internet_good=0
+        [ "$internet_fail" -ge "$INTERNET_FAILURES" ] || internet_fail=$((internet_fail+1))
+        if [ "$internet_fail" -ge "$INTERNET_FAILURES" ]; then internet_bad=1;internet_status=unreachable;fi
+    fi
+}
+detector_poll() {
+    local now="$1"
+    [ "${DETECT_CPU:-0}" != 1 ] || { bounded "${CPU_THRESHOLD:-85}" 10 100 && CPU_THRESHOLD=${CPU_THRESHOLD:-85} && cpu_sample; }
+    [ "${DETECT_THERMAL:-0}" != 1 ] || { bounded "${THERMAL_THRESHOLD:-80}" 30 120 && THERMAL_THRESHOLD=${THERMAL_THRESHOLD:-80} && thermal_sample; }
+    [ "${DETECT_DEVICE:-0}" != 1 ] || { bounded "${DEVICE_ALERT_SECONDS:-30}" 1 3600 && DEVICE_ALERT_SECONDS=${DEVICE_ALERT_SECONDS:-30} && device_sample "$now"; }
+    [ "${DETECT_INTERNET:-0}" != 1 ] || {
+        INTERNET_TARGET=${INTERNET_TARGET:-1.1.1.1}
+        INTERNET_INTERVAL=${INTERNET_INTERVAL:-30}
+        INTERNET_FAILURES=${INTERNET_FAILURES:-2}
+        if bounded "$INTERNET_INTERVAL" 10 3600 && bounded "$INTERNET_FAILURES" 1 10; then internet_sample "$now";fi
+    }
+    return 0
+}
+detector_mode() {
+    local now="$1"
+    if [ "${DETECT_THERMAL:-0}" = 1 ] && [ "$thermal_hot" = 1 ]; then printf '%s\n' thermal
+    elif [ "${DETECT_INTERNET:-0}" = 1 ] && [ "$internet_bad" = 1 ]; then printf '%s\n' internet
+    elif [ "${DETECT_CPU:-0}" = 1 ] && [ "$cpu_hot" = 1 ]; then printf '%s\n' cpu
+    elif [ "${DETECT_DEVICE:-0}" = 1 ] && [ "$now" -lt "$device_until" ]; then printf '%s\n' device
+    else return 1;fi
+}
+
 run() {
-    local old='' misses=0 last_strategy='' event
+    local old='' misses=0 last_strategy='' event now
     init_leds || { log 'LED initialization failed'; return 1; }
     trap 'reset_both >/dev/null 2>&1; exit 0' TERM INT
     # До первого корректного ответа не показываем ложную норму.
@@ -321,7 +415,10 @@ run() {
                     set_event strategy "$STRATEGY_ALERT_SECONDS" || :
                 fi
                 [ -z "$STRATEGY" ] || last_strategy=$STRATEGY
-                if event=$(active_event); then MODE=$event
+                now=$(date +%s)
+                detector_poll "$now"
+                if event=$(detector_mode "$now"); then MODE=$event
+                elif event=$(active_event); then MODE=$event
                 elif night_now; then MODE=night; fi
             fi
         else

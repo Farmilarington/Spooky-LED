@@ -121,6 +121,10 @@ spooky-led show blue heartbeat
 /etc/init.d/spooky-led start
 ```
 
+## Automatic detectors (opt-in)
+
+Enable `DETECT_CPU`, `DETECT_THERMAL`, `DETECT_DEVICE` or `DETECT_INTERNET` by setting them to `1` in the config, LuCI or the browser configurator. All are off by default, including network probes. CPU uses `/proc/stat` deltas (default 85%); thermal uses the highest readable Linux thermal zone (default 80°C). Both have 5-point hysteresis. Device alerts compare current dnsmasq DHCP leases with the previous sample; they do not detect static-IP or all live clients. Existing leases do not trigger on startup. ICMP checks the configurable IPv4 endpoint (default 1.1.1.1) every 30 seconds or longer depending on controller polling, with two consecutive failures/recoveries required. It does not prove general internet or VPN availability. Priority: ZMS error/testing/unknown → thermal → internet → CPU → new lease → external event → night → normal. Detectors only run during normal monitoring state. No client identifiers are written to logs or disk by these detectors. Upgrade preserves existing config; missing options default to off.
+
 ## Event hooks
 
 `spooky-led event ssh 30` requests an SSH indication for 30 seconds; `spooky-led clear-event` clears it. External scripts can trigger `ssh`, `internet`, `cpu`, `thermal`, `security`, `device`, `update` and `strategy`. These are hooks, not built-in detectors. Optional strategy-change detection is enabled with `STRATEGY_ALERT_SECONDS`. Higher-priority automatic states can override events.

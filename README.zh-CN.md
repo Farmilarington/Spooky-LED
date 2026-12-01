@@ -121,6 +121,10 @@ spooky-led show blue heartbeat
 /etc/init.d/spooky-led start
 ```
 
+## 自动检测器（可选）
+
+将 `DETECT_CPU`、`DETECT_THERMAL`、`DETECT_DEVICE` 或 `DETECT_INTERNET` 设为 `1`。默认全部关闭，包括网络探测。CPU 根据 `/proc/stat` 差值计算（默认 85%）；温度采用可读热区最高值（默认 80°C），均有 5 点回差。设备提醒依据 dnsmasq DHCP 租约变化，不代表全部在线客户端，启动时不提醒现有租约。ICMP 默认每 30 秒或更久检测指定 IPv4（1.1.1.1），连续两次失败或成功才改变状态，不代表整个互联网或 VPN 可用性。优先级：ZMS 错误/测试/未知 → 温度 → 网络 → CPU → 新租约 → 外部事件 → 夜间 → 正常。仅在正常状态时采样，不记录客户端标识。旧配置保留，缺少的检测选项默认关闭。
+
 ## 外部事件
 
 `spooky-led event ssh 30` 请求显示 SSH 事件 30 秒，`spooky-led clear-event` 清除事件。外部脚本可触发 `ssh`、`internet`、`cpu`、`thermal`、`security`、`device`、`update`、`strategy`。这些是事件接口，不是内置自动检测器。`STRATEGY_ALERT_SECONDS` 可启用策略变更检测。优先级更高的自动状态可覆盖事件。

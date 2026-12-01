@@ -51,3 +51,5 @@ jobs:
           busybox ash luci/root/usr/libexec/rpcd/spooky-led list | node -e "const a=JSON.parse(require('fs').readFileSync(0,'utf8')); if(Object.keys(a).sort().join()!=='get,preview,save,service')process.exit(1)"
       - name: Test LED discovery and diagnostics
         run: busybox ash tests/diagnostics.test.sh
+      - name: Test automatic detectors using simulated inputs
+        run: busybox ash tests/detectors.test.sh
