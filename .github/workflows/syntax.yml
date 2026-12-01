@@ -64,3 +64,5 @@ jobs:
         run: busybox ash tests/zms-state.test.sh
       - name: Check beginner guide links and pinned downloads
         run: node tests/docs-links.test.js
+      - name: Test simplified configurator interactions
+        run: node tests/configurator-ui.test.js
