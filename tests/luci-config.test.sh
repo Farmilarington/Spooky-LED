@@ -5,7 +5,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 load_literals spooky-led.conf
 for key in $KEYS; do
-    eval "value=${$key-}"
+    eval "value=\${$key-}"
     valid_value "$key" "$value" || { echo "Invalid shipped default: $key"; exit 1; }
 done
 valid_value BLUE_LED blue:status
