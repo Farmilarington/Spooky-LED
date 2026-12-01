@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — visual configurator (0.2.0 development)
+## Unreleased — visual configurator and standalone mode (0.2.0 development)
+
+- Standalone mode for OpenWrt routers without ZMS.
+- Safer installer preflight, executable backup and `spooky-led state` command.
+- Quick-start instructions and live Pages link in all three languages.
+- Mock LED controller tests and explicit checkout ref in CI.
 
 - Standalone, mobile-friendly browser configurator in English, Russian and Simplified Chinese.
 - Preview all built-in effects; binary GPIO breathing fallback and adjustable custom patterns.

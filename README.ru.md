@@ -20,6 +20,21 @@
 
 ## Установка
 
+### Быстрая установка с роутера
+
+Выполните через SSH от root. Архив скачивается и распаковывается перед запуском установщика, поэтому код можно предварительно изучить:
+
+```sh
+cd /tmp
+wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.tar.gz
+tar -xzf spooky-led.tar.gz
+cd Spooky-LED-main
+sh install.sh
+```
+
+[Открыть онлайн-конфигуратор](https://farmilarington.github.io/Spooky-LED/). Если ZMS не установлен, укажите `MONITOR_MODE=standalone` в `/etc/spooky-led.conf` и перезапустите службу. В этом режиме обычный профиль, ночное расписание и внешние события работают без запросов к ZMS. Команда `spooky-led state` показывает текущее автоматическое состояние.
+
+
 Скачайте архив репозитория или релиза, распакуйте и перенесите файлы на роутер (SCP/SFTP). Откройте каталог через SSH под root и выполните:
 
 ```sh

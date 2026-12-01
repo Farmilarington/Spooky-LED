@@ -20,6 +20,21 @@ A configurable LED controller for OpenWrt routers, with optional ZMS / Zapret / 
 
 ## Installation
 
+### Quick start from the router
+
+Run in SSH as root. The archive is downloaded and extracted before executing the installer, so you can inspect the code first:
+
+```sh
+cd /tmp
+wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.tar.gz
+tar -xzf spooky-led.tar.gz
+cd Spooky-LED-main
+sh install.sh
+```
+
+[Open the online configurator](https://farmilarington.github.io/Spooky-LED/). If ZMS is not installed, set `MONITOR_MODE=standalone` in `/etc/spooky-led.conf` and restart the service. In standalone mode the normal profile, night schedule and external events work without `ubus` calls to ZMS. Use `spooky-led state` to inspect the current automatic state.
+
+
 Download the repository or release archive, extract it and transfer the files to your OpenWrt router (SCP/SFTP). Open the extracted directory in an SSH session as root and run:
 
 ```sh

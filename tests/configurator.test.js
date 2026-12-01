@@ -15,6 +15,8 @@ assert.equal(run('validate({...defaults, NIGHT_START:"23:00"}).length > 0'),true
 assert.equal(run('sequence("breath", defaults, true).length'),10);
 assert.equal(run('sequence("breath", defaults, false)'),null);
 assert.equal(run('effects.every(e => sequence(e, defaults, true).length > 0)'),true);
+assert.equal(run('validate({...defaults, MONITOR_MODE:"bad"}).includes("MONITOR_MODE")'),true);
+assert.equal(run(`buildConfig({...defaults, MONITOR_MODE:"standalone"}).includes("MONITOR_MODE='standalone'")`),true);
 const cfg=run('buildConfig(defaults)');
 // Compare the complete exported key set with the actual shipping config.
 assert.deepEqual(cfg.match(/^[A-Z_]+(?==)/gm).sort(),fs.readFileSync('spooky-led.conf','utf8').match(/^[A-Z_]+(?==)/gm).sort());

@@ -20,6 +20,21 @@
 
 ## 安装
 
+### 在路由器上快速安装
+
+通过 SSH 使用 root 账户执行。先下载并解压归档，可在运行安装脚本前查看代码：
+
+```sh
+cd /tmp
+wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.tar.gz
+tar -xzf spooky-led.tar.gz
+cd Spooky-LED-main
+sh install.sh
+```
+
+[打开在线配置工具](https://farmilarington.github.io/Spooky-LED/)。如果未安装 ZMS，请在 `/etc/spooky-led.conf` 中设置 `MONITOR_MODE=standalone` 并重启服务。独立模式支持正常配置、夜间计划和外部事件，不向 ZMS 发送请求。使用 `spooky-led state` 查看当前自动状态。
+
+
 下载仓库或发布版压缩包，解压后通过 SCP/SFTP 将文件传到 OpenWrt 路由器。使用 root 账户通过 SSH 进入解压目录，执行：
 
 ```sh

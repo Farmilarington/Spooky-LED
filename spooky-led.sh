@@ -6,8 +6,9 @@ set -f
 CONF=${SPOOKY_CONF:-/etc/spooky-led.conf}
 [ -r "$CONF" ] || { echo "Missing config: $CONF" >&2; exit 1; }
 . "$CONF"
-B=/sys/class/leds/$BLUE_LED
-Y=/sys/class/leds/$ORANGE_LED
+LED_ROOT=${SPOOKY_LED_ROOT:-/sys/class/leds}
+B=$LED_ROOT/$BLUE_LED
+Y=$LED_ROOT/$ORANGE_LED
 EVENT_FILE=/tmp/spooky-led.event
 log() { logger -t spooky-led "$*"; }
 field() { printf '%s\n' "$1" | jsonfilter -e "$2" 2>/dev/null; }
@@ -131,6 +132,11 @@ read_state() {
     local h s v u f z t fail=0
     MODE=unknown
     STRATEGY=''
+    case "${MONITOR_MODE:-zms}" in
+        standalone) MODE=normal; return 0;;
+        zms) :;;
+        *) return 1;;
+    esac
     h=$(call health) || return 1
     s=$(field "$h" '@.dots.steer')
     case "$s" in 1) :;; 0|2|3|4) fail=1;; *) return 1;; esac
@@ -228,7 +234,8 @@ run() {
 case "${1:-run}" in
     run) run;;
     show) init_leds && { if [ "$#" -eq 2 ]; then profile "$2"; elif [ "$#" -eq 3 ]; then apply "$2" "$3"; else exit 2; fi; };;
+    state) if read_state; then printf '%s\n' "$MODE"; else printf 'unknown\n'; exit 1; fi;;
     event) set_event "${2:-}" "${3:-30}";;
     clear-event) rm -f "$EVENT_FILE";;
-    *) echo 'Usage: spooky-led {run|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
+    *) echo 'Usage: spooky-led {run|state|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
 esac

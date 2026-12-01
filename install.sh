@@ -2,6 +2,18 @@
 # Запуск из распакованного каталога на OpenWrt от root.
 set -e
 cd "$(dirname "$0")"
+[ "$(id -u)" = 0 ] || { echo 'Run as root.' >&2; exit 1; }
+[ -d /sys/class/leds ] && [ -f /etc/rc.common ] || { echo 'OpenWrt required.' >&2; exit 1; }
+for f in spooky-led.sh spooky-led.conf spooky-led.init; do
+    [ -s "$f" ] && sh -n "$f" || { echo "Invalid or missing: $f" >&2; exit 1; }
+done
+if [ -f /etc/spooky-led.conf ]; then
+    sh -n /etc/spooky-led.conf || { echo 'Existing configuration has invalid syntax.' >&2; exit 1; }
+fi
+# Preserve existing executable and service before upgrading.
+if [ -f /usr/sbin/spooky-led ]; then
+    cp /usr/sbin/spooky-led /root/spooky-led-bin.bak
+fi
 # Не удаляем старые скрипты /root. Сохраняем старую службу отдельно.
 if [ -f /etc/init.d/spooky-led ]; then
     [ -f /root/spooky-led-init.bak ] || cp /etc/init.d/spooky-led /root/spooky-led-init.bak
@@ -17,3 +29,4 @@ cp spooky-led.init /etc/init.d/spooky-led
 chmod 755 /etc/init.d/spooky-led
 /etc/init.d/spooky-led enable
 /etc/init.d/spooky-led start
+printf '%s\n' 'Spooky LED installed. Config: /etc/spooky-led.conf' 'Use MONITOR_MODE=standalone without ZMS; restart after editing.'

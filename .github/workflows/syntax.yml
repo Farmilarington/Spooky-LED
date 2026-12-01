@@ -10,6 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Explicit branch/PR ref avoids checkout failures for unavailable event SHAs.
+          ref: ${{ github.ref }}
+          persist-credentials: false
       - name: Install BusyBox
         run: sudo apt-get update && sudo apt-get install -y busybox
       - name: Validate ash scripts and config
@@ -26,3 +30,5 @@ jobs:
         run: |
           node tests/configurator.test.js
           busybox ash -n /tmp/spooky-led-generated.conf
+      - name: Test controller using fake LED files
+        run: busybox ash tests/controller.test.sh
