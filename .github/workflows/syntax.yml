@@ -39,3 +39,13 @@ jobs:
           busybox ash -n /tmp/spooky-led-generated.conf
       - name: Test controller using fake LED files
         run: busybox ash tests/controller.test.sh
+      - name: Validate optional LuCI add-on
+        run: |
+          busybox ash -n install-luci.sh
+          busybox ash -n uninstall-luci.sh
+          busybox ash -n luci/root/usr/share/spooky-led/config-lib.sh
+          busybox ash -n luci/root/usr/libexec/rpcd/spooky-led
+          busybox ash tests/luci-config.test.sh
+          node --check luci/root/www/luci-static/resources/view/spooky-led/settings.js
+          node -e "for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f, 'utf8'))" luci/root/usr/share/rpcd/acl.d/luci-app-spooky-led.json luci/root/usr/share/luci/menu.d/luci-app-spooky-led.json
+          busybox ash luci/root/usr/libexec/rpcd/spooky-led list | node -e "const a=JSON.parse(require('fs').readFileSync(0,'utf8')); if(Object.keys(a).sort().join()!=='get,preview,save,service')process.exit(1)"

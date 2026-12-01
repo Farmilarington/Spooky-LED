@@ -1,0 +1,87 @@
+#!/bin/sh
+# Narrow rpcd interface. No arbitrary command, path or shell-code arguments.
+case "$1" in
+    list) printf '%s\n' '{"get":{},"save":{"settings":""},"service":{"action":""},"preview":{"color":"","effect":""}}'; exit 0;;
+    call) :;;
+    *) exit 1;;
+esac
+. /usr/share/libubox/jshn.sh || exit 1
+. /usr/share/spooky-led/config-lib.sh || exit 1
+CONF=/etc/spooky-led.conf
+INIT=/etc/init.d/spooky-led
+BIN=/usr/sbin/spooky-led
+reply() {
+    json_init; json_add_boolean ok "$1"; json_add_string message "$2"; json_dump; exit 0
+}
+[ -x "$BIN" ] && [ -x "$INIT" ] || reply 0 'Install the controller first.'
+request=$(cat)
+[ "${#request}" -le 32768 ] || reply 0 'Request too large.'
+case "$2" in
+    get)
+        load_literals /usr/share/spooky-led/default.conf || reply 0 'Missing defaults.'
+        load_literals "$CONF" || reply 0 'Missing configuration.'
+        json_init
+        json_add_boolean ok 1
+        if "$INIT" running >/dev/null 2>&1; then json_add_boolean running 1; else json_add_boolean running 0; fi
+        if "$INIT" enabled >/dev/null 2>&1; then json_add_boolean enabled 1; else json_add_boolean enabled 0; fi
+        json_add_object settings
+        for key in $KEYS; do
+            # key is from the fixed schema, never from the client.
+            eval "value=\${$key-}"
+            json_add_string "$key" "$value"
+        done
+        json_close_object
+        json_add_array leds
+        for d in /sys/class/leds/*; do
+            [ -d "$d" ] || continue
+            json_add_object ""
+            json_add_string name "${d##*/}"
+            json_add_string max "$(cat "$d/max_brightness" 2>/dev/null)"
+            json_add_string triggers "$(cat "$d/trigger" 2>/dev/null)"
+            json_close_object
+        done
+        json_close_array
+        json_dump;;
+    save)
+        json_load "$request" || reply 0 'Invalid JSON.'
+        json_get_type kind settings
+        [ "$kind" = string ] || reply 0 'Missing settings.'
+        json_get_var payload settings
+        [ "${#payload}" -le 16384 ] || reply 0 'Settings too large.'
+        json_load "$payload" || reply 0 'Invalid settings.'
+        umask 077
+        tmp=$(mktemp /etc/spooky-led.conf.XXXXXX) || reply 0 'Cannot create temporary file.'
+        trap 'rm -f "$tmp" "$tmp.bak"' EXIT
+        for key in $KEYS; do
+            json_get_type kind "$key"
+            [ "$kind" = string ] || reply 0 "Missing or invalid: $key"
+            json_get_var value "$key"
+            valid_value "$key" "$value" || reply 0 "Invalid value: $key"
+            printf "%s='%s'\n" "$key" "$value" >> "$tmp" || reply 0 'Write failed.'
+            export "$key=$value"
+        done
+        [ "$BLUE_LED" != "$ORANGE_LED" ] || reply 0 'Choose two different LED channels.'
+        [ -d "/sys/class/leds/$BLUE_LED" ] && [ -d "/sys/class/leds/$ORANGE_LED" ] || reply 0 'LED channel not found.'
+        if { [ -n "$NIGHT_START" ] && [ -z "$NIGHT_END" ]; } || { [ -z "$NIGHT_START" ] && [ -n "$NIGHT_END" ]; }; then
+            reply 0 'Set both night times or leave both empty.'
+        fi
+        sh -n "$tmp" || reply 0 'Generated configuration invalid.'
+        cp "$CONF" "$tmp.bak" && chmod 600 "$tmp.bak" && mv -f "$tmp.bak" "$CONF.bak" || reply 0 'Backup failed; nothing saved.'
+        mv -f "$tmp" "$CONF" || reply 0 'Cannot replace configuration.'
+        reply 1 'Saved. Restart the service to apply.';;
+    service)
+        json_load "$request" || reply 0 'Invalid JSON.'
+        json_get_var action action
+        case "$action" in start|stop|restart|enable|disable) :;; *) reply 0 'Invalid service action.';; esac
+        "$INIT" "$action" >/dev/null 2>&1 || reply 0 'Service action failed.'
+        reply 1 'Service command completed.';;
+    preview)
+        json_load "$request" || reply 0 'Invalid JSON.'
+        json_get_var color color
+        json_get_var effect effect
+        valid_value NORMAL_COLOR "$color" && valid_value NORMAL_EFFECT "$effect" || reply 0 'Invalid preview.'
+        if "$INIT" running >/dev/null 2>&1; then reply 0 'Stop the automatic service before previewing.'; fi
+        "$BIN" show "$color" "$effect" >/dev/null 2>&1 || reply 0 'Preview failed. Check LED names and supported triggers.'
+        reply 1 'Preview applied using saved timings. Start the service to restore automatic control.';;
+    *) reply 0 'Unknown method.';;
+esac

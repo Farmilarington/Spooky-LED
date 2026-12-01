@@ -1,0 +1,15 @@
+{
+  "admin/services/spooky-led": {
+    "title": "Spooky LED",
+    "order": 90,
+    "action": {
+      "type": "view",
+      "path": "spooky-led/settings"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-spooky-led"
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "luci-app-spooky-led": {
+    "description": "Spooky LED settings and service",
+    "read": {
+      "ubus": {
+        "spooky-led": [
+          "get"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "spooky-led": [
+          "save",
+          "service",
+          "preview"
+        ]
+      }
+    }
+  }
+}

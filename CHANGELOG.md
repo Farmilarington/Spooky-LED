@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — visual configurator and standalone mode (0.2.0 development)
+## Unreleased — optional LuCI interface (0.3.0 development)
+
+- Native LuCI page under Services with all configuration fields, service controls and hardware preview.
+- Narrow rpcd API with separate read/write ACL, strict server-side field validation and atomic backed-up config writes.
+- Optional install/uninstall scripts and CI schema tests.
 
 - Standalone mode for OpenWrt routers without ZMS.
 - Safer installer preflight, executable backup and `spooky-led state` command.

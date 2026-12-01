@@ -43,6 +43,10 @@ sh install.sh
 
 The installer copies the controller and configuration and enables the service. Stop other custom LED controllers first. Automatic status monitoring requires ZMS with the relevant APIs; manual effects do not require ZMS.
 
+## Optional LuCI interface
+
+Install the base controller, then run `sh install-luci.sh` from the extracted archive. In LuCI, open **Services → Spooky LED**. Manage profiles, settings, service and physical LED preview. This restarts rpcd during installation; log in again if needed. [Details and removal](luci/README.md). Experimental; real-device integration testing is pending.
+
 ## Configuration
 
 ### Visual configurator
