@@ -2,6 +2,10 @@
 
 The SDK recipe produces two architecture-independent packages: `spooky-led` and optional `luci-app-spooky-led`. The two official SDK targets are OpenWrt 24.10.8 (IPK) and 25.12.6 (APK). No kernel modules or compiled target binaries are included. Compatibility with every vendor build is not established.
 
+## Beginner installation
+
+Start with the [English](../guides/START.en.md), [Russian](../guides/START.ru.md) or [Simplified Chinese](../guides/START.zh-CN.md) step-by-step guide for direct downloads and exact package names. This page is the technical SDK reference.
+
 ## Obtain packages
 
 Open [Build OpenWrt packages](https://github.com/Farmilarington/Spooky-LED/actions/workflows/packages.yml), select a successful run, and download the artifact for your firmware family. GitHub may require login to download CI artifacts; artifacts expire after 30 days. Extract the ZIP and verify the included SHA256SUMS on your computer. No release assets or signed package feed are published by this workflow.

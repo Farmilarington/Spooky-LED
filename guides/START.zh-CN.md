@@ -89,11 +89,16 @@ sha256sum -c SHA256SUMS && apk update && \
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
   wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b.tar.gz && \
-  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b && \
-  sh install.sh
+  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b
 ```
 
-下载的是已成功构建软件包的固定源码版本。若需先检查代码，请先省略最后的 `sh install.sh`，检查后再运行。安装程序保留已有配置。若已安装现代 LuCI，可在同一解压目录运行：
+下载的是已成功构建软件包的固定源码版本。第一段命令只下载和解压。检查代码后单独执行安装命令：
+
+```sh
+sh install.sh
+```
+
+安装程序保留已有配置。若已安装现代 LuCI，可在同一解压目录运行：
 
 ```sh
 sh install-luci.sh
@@ -109,6 +114,8 @@ work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
 ```
 
 需要时再执行 `sh install-luci.sh`。
+
+已下载源码 ZIP？在电脑解压，将解压目录改名为 `spooky-led-install`，通过 SCP 将整个目录上传至路由器 /tmp，再通过 SSH 执行 `cd /tmp/spooky-led-install && sh install.sh`。无需重新下载。
 
 <a id="setup"></a>
 ## 3. 首次配置
@@ -134,8 +141,7 @@ spooky-led check
 spooky-led check && /etc/init.d/spooky-led enable && /etc/init.d/spooky-led restart
 /etc/init.d/spooky-led status
 ```
-
- doctor 的警告可能是可选触发器缺失；check 失败则表示启动必要条件不满足，请先修复。
+doctor 的警告可能是可选触发器缺失；check 失败则表示启动必要条件不满足，请先修复。
 
 ## 4. 使用方法
 

@@ -89,11 +89,16 @@ Use this method if packages are unavailable or your firmware uses a different pa
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
   wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b.tar.gz && \
-  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b && \
-  sh install.sh
+  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b
 ```
 
-This downloads the exact source revision used for the successful package builds, not a moving branch. You can inspect the extracted files before running the installer by omitting the final `sh install.sh` and running it separately. The installer preserves existing config. If you also have modern LuCI installed, run in the same extracted folder:
+This downloads the exact source revision used for the successful package builds, not a moving branch. The first block only downloads and extracts files. Inspect them before running the next block:
+
+```sh
+sh install.sh
+```
+
+ The installer preserves existing config. If you also have modern LuCI installed, run in the same extracted folder:
 
 ```sh
 sh install-luci.sh
@@ -109,6 +114,8 @@ work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
 ```
 
 Then optionally run `sh install-luci.sh` as above.
+
+Already downloaded the source ZIP? Extract it on your computer, rename the extracted folder to `spooky-led-install`, copy that entire folder to `/tmp/` on the router with an SCP client, then run `cd /tmp/spooky-led-install && sh install.sh` over SSH. No second download is required.
 
 <a id="setup"></a>
 ## 3. First setup

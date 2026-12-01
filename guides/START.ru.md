@@ -89,11 +89,16 @@ sha256sum -c SHA256SUMS && apk update && \
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
   wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b.tar.gz && \
-  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b && \
-  sh install.sh
+  tar -xzf spooky-led.tar.gz && cd Spooky-LED-4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b
 ```
 
-Это архив конкретной ревизии, из которой успешно собраны пакеты, а не постоянно меняющаяся ветка. Чтобы сначала изучить код, не выполняйте последнюю строку с `sh install.sh` до проверки. Установщик сохраняет существующий конфиг. Если на роутере уже есть современный LuCI, из той же папки выполните:
+Это архив конкретной ревизии, из которой успешно собраны пакеты, а не постоянно меняющаяся ветка. Первый блок только скачивает и распаковывает файлы. После проверки кода запустите установку отдельной командой:
+
+```sh
+sh install.sh
+```
+
+ Установщик сохраняет существующий конфиг. Если на роутере уже есть современный LuCI, из той же папки выполните:
 
 ```sh
 sh install-luci.sh
@@ -109,6 +114,8 @@ work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
 ```
 
 При необходимости затем выполните `sh install-luci.sh`.
+
+Уже скачали ZIP с исходниками? Распакуйте на компьютере, переименуйте распакованную папку в `spooky-led-install`, передайте её целиком в `/tmp/` роутера через SCP. Через SSH выполните `cd /tmp/spooky-led-install && sh install.sh`. Повторно скачивать архив не нужно.
 
 <a id="setup"></a>
 ## 3. Настройка после установки
