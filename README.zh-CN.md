@@ -79,6 +79,10 @@ POLL_SECONDS=10
 
 其他路由器请将 `BLUE_LED` 和 `ORANGE_LED` 设置为 `/sys/class/leds/` 中的名称。`white` 同时开启两个通道，实际颜色取决于硬件。`REQUIRE_VPN=0` 表示监控 Steer 而不要求主 VPN。
 
+## 外观预设
+
+LuCI 和在线配置工具提供六种预设，可导出或粘贴 JSON。导入仅修改颜色、效果及时间，保留 LED 名称、VPN、检测器及网络地址。预设仅更新表单，需手动保存。Network Monitor 需要 netdev 触发器，当前双通道控制器不支持 RGB。
+
 ## 灯光效果
 
 | 效果 | 说明 |

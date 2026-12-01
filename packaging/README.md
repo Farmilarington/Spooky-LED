@@ -1,4 +1,4 @@
-# OpenWrt packages (0.6.0 development)
+# OpenWrt packages (0.7.0 development)
 
 The SDK recipe produces two architecture-independent packages: `spooky-led` and optional `luci-app-spooky-led`. The two official SDK targets are OpenWrt 24.10.8 (IPK) and 25.12.6 (APK). No kernel modules or compiled target binaries are included. Compatibility with every vendor build is not established.
 

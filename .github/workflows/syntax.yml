@@ -58,3 +58,5 @@ jobs:
           busybox ash -n packaging/stage-sdk.sh
           bash -n packaging/build-sdk.sh
           busybox ash tests/packaging.test.sh
+      - name: Test preset interchange and validation
+        run: node tests/presets.test.js

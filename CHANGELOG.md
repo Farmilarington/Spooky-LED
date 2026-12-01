@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — package builds (0.6.0 development)
+## Unreleased — appearance presets (0.7.0 development)
+
+- Six appearance presets in LuCI and offline browser configurator.
+- Versioned JSON import/export with allowlisted fields and validation; no automatic save or hardware/network changes.
+- Shared schema parity tests and package version bump.
 
 - OpenWrt SDK recipes for separate controller and LuCI packages, with conffile metadata and guarded package service startup.
 - GitHub Actions SDK builds for IPK (24.10.8) and APK (25.12.6) with pinned SDK checksums and downloadable CI artifacts.

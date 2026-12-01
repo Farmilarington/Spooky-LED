@@ -25,6 +25,52 @@ function checked(reply) {
     if (!reply || (reply.ok !== true && reply.ok !== 1)) throw new Error(reply && reply.message || 'Invalid RPC response');
     return reply;
 }
+// PRESETS CORE START
+var presetNames=['Heartbeat','Ghost','Stealth','Cyberpunk','Minimal','Network Monitor'];
+var presetProfiles=['NORMAL','TESTING','ERROR','UNKNOWN','STRATEGY','SSH','INTERNET','CPU','THERMAL','SECURITY','DEVICE','UPDATE'];
+var presetColors=['blue','orange','white','off'];
+var presetEffects='steady heartbeat breath wave slow fast double triple pulse alternate custom morse timer netdev wifi-rx wifi-tx wifi-assoc wifi-radio wifi-tpt activity off'.split(' ');
+var presetTiming={FAST_ON_MS:[1,60000],FAST_OFF_MS:[1,60000],SLOW_ON_MS:[1,60000],SLOW_OFF_MS:[1,60000],TIMER_ON_MS:[1,60000],TIMER_OFF_MS:[1,60000],BREATH_MS:[50,60000]};
+var builtinPresets={
+    Heartbeat:{NORMAL_COLOR:'blue',NORMAL_EFFECT:'heartbeat',TESTING_COLOR:'white',TESTING_EFFECT:'breath',ERROR_COLOR:'orange',ERROR_EFFECT:'fast',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'},
+    Ghost:{NORMAL_COLOR:'white',NORMAL_EFFECT:'breath',TESTING_COLOR:'white',TESTING_EFFECT:'wave',ERROR_COLOR:'orange',ERROR_EFFECT:'double',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'},
+    Stealth:{NORMAL_COLOR:'off',NORMAL_EFFECT:'off',TESTING_COLOR:'off',TESTING_EFFECT:'off',ERROR_COLOR:'orange',ERROR_EFFECT:'pulse',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'},
+    Cyberpunk:{NORMAL_COLOR:'blue',NORMAL_EFFECT:'custom',CUSTOM_STEPS:'1 100 0 100 1 300 0 150 1 100 0 650',TESTING_COLOR:'white',TESTING_EFFECT:'wave',ERROR_COLOR:'orange',ERROR_EFFECT:'triple',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'},
+    Minimal:{NORMAL_COLOR:'blue',NORMAL_EFFECT:'steady',TESTING_COLOR:'white',TESTING_EFFECT:'slow',ERROR_COLOR:'orange',ERROR_EFFECT:'steady',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'},
+    'Network Monitor':{NORMAL_COLOR:'blue',NORMAL_EFFECT:'netdev',TESTING_COLOR:'white',TESTING_EFFECT:'heartbeat',ERROR_COLOR:'orange',ERROR_EFFECT:'fast',UNKNOWN_COLOR:'off',UNKNOWN_EFFECT:'off'}
+};
+function presetValid(k,v){
+    if(typeof v!=='string')return false;
+    if(presetProfiles.some(function(p){return k===p+'_COLOR';}))return presetColors.indexOf(v)>=0;
+    if(presetProfiles.some(function(p){return k===p+'_EFFECT';}))return presetEffects.indexOf(v)>=0;
+    if(Object.prototype.hasOwnProperty.call(presetTiming,k)){var n=presetTiming[k];return /^(0|[1-9]\d*)$/.test(v)&&Number(v)>=n[0]&&Number(v)<=n[1];}
+    if(k==='WAVE_STEPS'||k==='CUSTOM_STEPS'){
+        if(!/^[01]\s+[1-9]\d*(?:\s+[01]\s+[1-9]\d*)+$/.test(v)||v.length>1024)return false;
+        var a=v.split(/\s+/);return a.length<=128&&a.every(function(x,i){return i%2===0||Number(x)<=60000;})&&!/[^0-9 ]/.test(v);
+    }
+    return false;
+}
+function presetMake(values){
+    var settings={};Object.keys(values).forEach(function(k){if(presetValid(k,values[k]))settings[k]=values[k];});
+    return JSON.stringify({format:'spooky-led-preset',version:1,settings:settings},null,2);
+}
+function presetParse(raw){
+    if(typeof raw!=='string'||raw.length>16384)throw Error('Preset too large');
+    var p=JSON.parse(raw);
+    if(!p||Array.isArray(p)||p.format!=='spooky-led-preset'||p.version!==1||!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings))throw Error('Invalid preset format');
+    var result={},keys=Object.keys(p.settings);
+    if(!keys.length||keys.length>40)throw Error('Invalid preset size');
+    keys.forEach(function(k){if(!presetValid(k,p.settings[k]))throw Error('Invalid preset field: '+k);result[k]=p.settings[k];});
+    return result;
+}
+function presetMerge(current,patch){
+    var next=Object.assign({},current);
+    Object.keys(patch).forEach(function(k){if(!presetValid(k,patch[k]))throw Error('Invalid preset field: '+k);next[k]=patch[k];});
+    return next;
+}
+// PRESETS CORE END
+
+var presetText={"en":["Presets","Only LED colors, effects and timings are transferred. Other settings stay unchanged.","Apply preset","Export appearance JSON","Import JSON","Preset applied to form. Review before saving.","Invalid preset: ","Paste preset JSON here","Download preset"],"ru":["Пресеты","Переносятся только цвета, эффекты и тайминги. Остальные настройки сохраняются.","Применить пресет","Экспорт оформления JSON","Импорт JSON","Пресет подставлен в форму. Проверь перед сохранением.","Ошибка пресета: ","Вставь JSON пресета сюда","Скачать пресет"],"zh":["预设","仅传输 LED 颜色、效果和时间。其他设置保持不变。","应用预设","导出外观 JSON","导入 JSON","已填入表单，请检查后保存。","预设错误：","在此粘贴预设 JSON","下载预设"]};
 return view.extend({
     load: function() { return get().then(checked); },
     render: function(data) {
@@ -84,6 +130,10 @@ return view.extend({
         var suggest=match?button(help[1],function(){fields.BLUE_LED.value=match[1];fields.ORANGE_LED.value=match[2];requirements();return help[3];}):text('p',help[2]);
         root.appendChild(section(help[0],[diag,suggest,button(t[15],function(){return get().then(checked).then(function(d){diag.textContent=d.diagnostics || '—';setStatus(d);return '';});})]));
         root.appendChild(section(help[4],[compat]));
+        var pt=presetText[lang], ps=select(presetNames,'Heartbeat'), pj=E('textarea',{'class':'cbi-input-text','rows':6,'style':'width:100%','placeholder':pt[7],'aria-label':'Preset JSON'});
+        function formValues(){var out={};keys.forEach(function(k){out[k]=fields[k].value;});return out;}
+        function setPreset(patch){var next=presetMerge(formValues(),patch);Object.keys(patch).forEach(function(k){fields[k].value=next[k];});requirements();return pt[5];}
+        root.appendChild(section(pt[0],[text('p',pt[1]),ps,button(pt[2],function(){return setPreset(builtinPresets[ps.value]);}),button(pt[3],function(){pj.value=presetMake(formValues());return '';}),button(pt[4],function(){return setPreset(presetParse(pj.value));}),pj]));
         Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',requirements);});requirements();
         var pc=select(colors,'blue'), pe=select(effects,'heartbeat');
         root.appendChild(section(t[16],[text('p',t[17]),row(t[21],pc),row(t[22],pe),button(t[23],function(){return preview(pc.value,pe.value).then(checked).then(function(r){return r.message;});})]));

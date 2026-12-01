@@ -79,6 +79,10 @@ Restart the service after editing: `/etc/init.d/spooky-led restart`.
 
 For other routers, set `BLUE_LED` and `ORANGE_LED` to names under `/sys/class/leds/`. The two channels are independent; `white` enables both, and the actual color depends on hardware. `REQUIRE_VPN=0` monitors Steer without requiring its main VPN.
 
+## Appearance presets
+
+Choose Heartbeat, Ghost, Stealth, Cyberpunk, Minimal or Network Monitor in LuCI or the online configurator. Export appearance as JSON or paste a shared preset. Imports accept only LED colors, effects and timings; hardware names, VPN settings, detector switches and network addresses stay unchanged. Presets update the form only; review and save explicitly. Network Monitor requires the netdev trigger. RGB hardware is not supported by this two-channel controller.
+
 ## Effects
 
 | Effect | Description |
