@@ -62,3 +62,5 @@ jobs:
         run: node tests/presets.test.js
       - name: Test ZMS state arbitration regressions
         run: busybox ash tests/zms-state.test.sh
+      - name: Check beginner guide links and pinned downloads
+        run: node tests/docs-links.test.js
