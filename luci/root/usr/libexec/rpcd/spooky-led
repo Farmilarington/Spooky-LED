@@ -31,6 +31,8 @@ case "$2" in
             json_add_string "$key" "$value"
         done
         json_close_object
+        json_add_string suggestion "$("$BIN" detect 2>/dev/null || :)"
+        json_add_string diagnostics "$("$BIN" doctor 2>/dev/null || :)"
         json_add_array leds
         for d in /sys/class/leds/*; do
             [ -d "$d" ] || continue

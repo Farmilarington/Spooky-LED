@@ -27,6 +27,10 @@ if [ ! -e /etc/spooky-led.conf ]; then
 fi
 cp spooky-led.init /etc/init.d/spooky-led
 chmod 755 /etc/init.d/spooky-led
-/etc/init.d/spooky-led enable
-/etc/init.d/spooky-led start
+if /usr/sbin/spooky-led doctor; then
+    /etc/init.d/spooky-led enable
+    /etc/init.d/spooky-led start
+else
+    printf "%s\n" "Review the diagnostics above. Service not automatically started or enabled by this install." "Use spooky-led leds / detect, edit /etc/spooky-led.conf, then enable and start manually."
+fi
 printf '%s\n' 'Spooky LED installed. Config: /etc/spooky-led.conf' 'Use MONITOR_MODE=standalone without ZMS; restart after editing.'

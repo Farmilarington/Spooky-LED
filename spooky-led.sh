@@ -13,8 +13,119 @@ EVENT_FILE=/tmp/spooky-led.event
 log() { logger -t spooky-led "$*"; }
 field() { printf '%s\n' "$1" | jsonfilter -e "$2" 2>/dev/null; }
 call() { ubus -t "$UBUS_TIMEOUT" call zapret-manager "$1" 2>/dev/null; }
+# Read-only hardware discovery. Do not select radio, Ethernet or USB LEDs.
+safe_name() {
+    case "$1" in ''|[!A-Za-z0-9_]*|*[!A-Za-z0-9_.:@-]*) return 1;; esac
+    [ "${#1}" -le 64 ]
+}
+channel_ok() {
+    local m
+    safe_name "$1" || return 1
+    [ -r "$LED_ROOT/$1/trigger" ] && [ -r "$LED_ROOT/$1/brightness" ] || return 1
+    m=$(cat "$LED_ROOT/$1/max_brightness" 2>/dev/null) || return 1
+    case "$m" in ''|*[!0-9]*) return 1;; esac
+    [ "$m" -gt 0 ] 2>/dev/null
+}
+has_trigger() {
+    local t
+    t=$(cat "$1/trigger" 2>/dev/null) || return 1
+    t=$(printf '%s' "$t" | tr '[]' '  ')
+    case " $t " in *" $2 "*) return 0;; *) return 1;; esac
+}
+list_leds() (
+    set +f
+    printf 'NAME\tMAX\tTRIGGERS\n'
+    for d in "$LED_ROOT"/*; do
+        [ -d "$d" ] || continue
+        name=${d##*/}
+        channel_ok "$name" || continue
+        printf '%s\t%s\t%s\n' "$name" "$(cat "$d/max_brightness")" "$(cat "$d/trigger")"
+    done
+)
+detect_leds() (
+    set +f
+    blue='' orange='' bc=0 oc=0
+    for d in "$LED_ROOT"/*; do
+        [ -d "$d" ] || continue
+        name=${d##*/}
+        channel_ok "$name" || continue
+        case "$name" in
+            blue:status|blue:system|blue:power|*:blue:status|*:blue:system|*:blue:power)
+                blue=$name; bc=$((bc+1));;
+            yellow:status|orange:status|amber:status|yellow:system|orange:system|amber:system|*:yellow:status|*:orange:status|*:amber:status|*:yellow:system|*:orange:system|*:amber:system)
+                orange=$name; oc=$((oc+1));;
+        esac
+    done
+    if [ "$bc" = 1 ] && [ "$oc" = 1 ] && [ "$blue" != "$orange" ]; then
+        printf 'BLUE_LED=%s\nORANGE_LED=%s\n' "$blue" "$orange"
+    else
+        printf '%s\n' 'No unique status LED pair found. Use spooky-led leds and choose manually.' >&2
+        return 1
+    fi
+)
+# Report trigger requirements for an individual channel. No writes.
+effect_supported() {
+    local led="$1" eff="$2" both="$3" need
+    case "$eff" in
+        steady|off) need=none;;
+        heartbeat) if [ "$both" = yes ]; then need=pattern; else need=heartbeat; fi;;
+        breath|wave|double|triple|pulse|alternate|custom|morse) need=pattern;;
+        slow|fast|timer) need=timer;;
+        netdev) need=netdev;;
+        wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt) need="$WIFI_PHY${eff#wifi-}";;
+        activity) need=activity;;
+        *) return 1;;
+    esac
+    has_trigger "$led" none && has_trigger "$led" "$need"
+}
+pair_supported() {
+    local color="$1" eff="$2"
+    case "$color" in blue|orange|white|off) :;; *) return 1;; esac
+    case "$eff" in steady|heartbeat|breath|wave|slow|fast|double|triple|pulse|alternate|custom|morse|timer|netdev|wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt|activity|off) :;; *) return 1;; esac
+    # All effects reset both channels before applying.
+    has_trigger "$B" none && has_trigger "$Y" none || return 1
+    [ "$color" = off ] || [ "$eff" = off ] && return 0
+    if [ "$eff" = alternate ] || [ "$color" = white ]; then
+        effect_supported "$B" "$eff" yes && effect_supported "$Y" "$eff" yes
+    elif [ "$color" = blue ]; then
+        effect_supported "$B" "$eff" no
+    else
+        effect_supported "$Y" "$eff" no
+    fi
+}
+doctor() {
+    local p c e bad=0
+    printf 'Monitoring mode: %s\n' "${MONITOR_MODE:-zms}"
+    printf 'Configured channels: %s / %s\n' "$BLUE_LED" "$ORANGE_LED"
+    if ! init_leds; then
+        printf '%s\n' 'FAIL: LED pair missing, invalid or identical.'
+        return 1
+    fi
+    printf 'Brightness limits: %s / %s\n' "$BM" "$YM"
+    [ "$BM" -gt 1 ] && [ "$YM" -gt 1 ] || printf '%s\n' 'NOTE: breathing uses a pulse wave on binary channels.'
+    for p in NORMAL TESTING ERROR UNKNOWN STRATEGY SSH INTERNET CPU THERMAL SECURITY DEVICE UPDATE; do
+        eval "c=\${${p}_COLOR-}; e=\${${p}_EFFECT-}"
+        if pair_supported "$c" "$e"; then
+            printf 'OK   %s: %s / %s\n' "$p" "$c" "$e"
+        else
+            printf 'WARN %s: %s / %s (missing trigger or invalid effect)\n' "$p" "$c" "$e"
+            bad=1
+        fi
+    done
+    if [ "${MONITOR_MODE:-zms}" = zms ]; then
+        if command -v ubus >/dev/null && command -v jsonfilter >/dev/null && ubus -t 3 list zapret-manager 2>/dev/null | grep -qx zapret-manager; then
+            printf '%s\n' 'OK   ZMS object available (not a VPN traffic test).'
+        else
+            printf '%s\n' 'WARN ZMS API unavailable; consider MONITOR_MODE=standalone.'
+            bad=1
+        fi
+    fi
+    return "$bad"
+}
+
 # Только физические LED, указанные в конфиге.
 init_leds() {
+    channel_ok "$BLUE_LED" && channel_ok "$ORANGE_LED" || return 1
     BM=$(cat "$B/max_brightness") || return 1
     YM=$(cat "$Y/max_brightness") || return 1
     [ "$B" != "$Y" ] && [ "$BM" -gt 0 ] && [ "$YM" -gt 0 ]
@@ -234,8 +345,11 @@ run() {
 case "${1:-run}" in
     run) run;;
     show) init_leds && { if [ "$#" -eq 2 ]; then profile "$2"; elif [ "$#" -eq 3 ]; then apply "$2" "$3"; else exit 2; fi; };;
+    leds) list_leds;;
+    detect) detect_leds;;
+    doctor) doctor;;
     state) if read_state; then printf '%s\n' "$MODE"; else printf 'unknown\n'; exit 1; fi;;
     event) set_event "${2:-}" "${3:-30}";;
     clear-event) rm -f "$EVENT_FILE";;
-    *) echo 'Usage: spooky-led {run|state|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
+    *) echo 'Usage: spooky-led {run|state|leds|detect|doctor|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
 esac

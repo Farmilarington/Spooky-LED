@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — optional LuCI interface (0.3.0 development)
+## Unreleased — hardware discovery (0.4.0 development)
+
+- Read-only `leds`, `detect` and `doctor` commands with conservative pair detection.
+- LuCI hardware report, suggested LED pair and per-profile trigger compatibility.
+- Installer diagnostics before automatic activation; mock sysfs discovery tests.
 
 - Native LuCI page under Services with all configuration fields, service controls and hardware preview.
 - Narrow rpcd API with separate read/write ACL, strict server-side field validation and atomic backed-up config writes.

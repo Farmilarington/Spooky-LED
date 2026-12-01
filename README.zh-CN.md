@@ -43,6 +43,10 @@ sh install.sh
 
 安装脚本会复制程序和配置并启用服务。请先停止其他自定义 LED 控制器。自动状态监控需要支持相关 API 的 ZMS；手动效果无需 ZMS。
 
+## LED 检测与诊断
+
+`spooky-led leds` 列出 LED、亮度上限及内核触发器。`spooky-led detect` 仅在找到唯一的蓝色和黄色/橙色状态 LED 对时给出建议，不修改配置。`spooky-led doctor` 检查已保存配置和 ZMS 可用性。诊断失败时安装程序不会自动启动或启用服务。可在 LuCI 中应用建议、检查兼容性、保存后重启。当前仍需要两个不同的 LED 通道。
+
 ## 可选 LuCI 界面
 
 安装基础控制器后，在解压目录运行 `sh install-luci.sh`。在 LuCI 中打开 **服务 → Spooky LED**，可编辑配置、管理服务并测试物理 LED。安装会重启 rpcd，必要时请重新登录。[详情与卸载](luci/README.md)。实验性版本，尚待实机验证。

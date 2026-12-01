@@ -58,12 +58,30 @@ return view.extend({
         root.appendChild(E('p',{},[text('a',t[19],{href:'https://farmilarington.github.io/Spooky-LED/',target:'_blank',rel:'noopener noreferrer'})]));
         root.appendChild(section(t[0],[serviceState,E('div',{},actions.map(function(a,i){return button(actionNames[i],function(){return service(a).then(checked).then(function(r){return refresh().then(function(){return r.message;});});});}).concat([button(t[15],function(){return refresh().then(function(){return '';});})]))]));
         var names=leds.map(function(d){return d.name;});
+        var help={en:['Hardware diagnostics (saved config)','Use detected LED pair','No unique pair detected. Select manually.','Suggested pair applied to form only; save and restart to apply.','Selected profile compatibility (unsaved form)','Missing trigger: '],ru:['Диагностика оборудования (сохранённый конфиг)','Подставить найденную пару LED','Однозначная пара не найдена. Выбери вручную.','Пара подставлена в форму. Для применения сохрани и перезапусти.','Совместимость профилей (текущая форма)','Нет триггера: '],zh:['硬件诊断（已保存配置）','使用检测到的 LED 对','未找到唯一匹配，请手动选择。','已填入表单，保存并重启后生效。','配置兼容性（当前表单）','缺少触发器：']}[lang];
+        var diag=text('pre',data.diagnostics || '—'), match=String(data.suggestion || '').match(/^BLUE_LED=([^\n]+)\nORANGE_LED=([^\n]+)$/);
+        var compat=text('pre','');
+        function requirements(){
+            var out=[], b=fields.BLUE_LED.value, y=fields.ORANGE_LED.value;
+            function has(name,need){var d=leds.find(function(x){return x.name===name;});return !!d && String(d.triggers).replace(/[\[\]]/g,' ').split(/\s+/).indexOf(need)>=0;}
+            profiles.forEach(function(p){
+                var c=fields[p+'_COLOR'].value,e=fields[p+'_EFFECT'].value,both=c==='white'||e==='alternate';
+                var need=e==='heartbeat'?(both?'pattern':'heartbeat'):['breath','wave','double','triple','pulse','alternate','custom','morse'].indexOf(e)>=0?'pattern':['fast','slow','timer'].indexOf(e)>=0?'timer':e.indexOf('wifi-')===0?fields.WIFI_PHY.value+e.slice(5):['netdev','activity'].indexOf(e)>=0?e:'none';
+                var chosen=c==='off'||e==='off'?[]:both?[b,y]:[c==='blue'?b:y];
+                var missing=b===y||!has(b,'none')||!has(y,'none')?'LED pair / none':chosen.filter(function(n){return !has(n,need);}).map(function(n){return n+' / '+need;}).join(', ');
+                out.push((missing?'WARN ':'OK   ')+p+(missing?' · '+help[5]+missing:''));
+            });compat.textContent=out.join('\n');
+        }
         root.appendChild(section(t[5],[text('p',t[20]),field('BLUE_LED',names),field('ORANGE_LED',names),field('MONITOR_MODE',['zms','standalone']),field('PRIORITY',['error','testing']),field('REQUIRE_VPN',['1','0']),field('NIGHT_START'),field('NIGHT_END')]));
         var cards=profiles.map(function(p,i){return section(profileLabels[lang][i],[field(p+'_COLOR',colors),field(p+'_EFFECT',effects)]);});
         root.appendChild(section(t[7],cards));
         root.appendChild(section(t[8],keys.filter(function(k){return !fields[k];}).map(function(k){return field(k);})));
         var info=E('details',{},[text('summary',t[6])].concat(leds.map(function(d){return text('p',d.name+' · max='+d.max+' · '+d.triggers);})));
         root.appendChild(info);
+        var suggest=match?button(help[1],function(){fields.BLUE_LED.value=match[1];fields.ORANGE_LED.value=match[2];requirements();return help[3];}):text('p',help[2]);
+        root.appendChild(section(help[0],[diag,suggest,button(t[15],function(){return get().then(checked).then(function(d){diag.textContent=d.diagnostics || '—';setStatus(d);return '';});})]));
+        root.appendChild(section(help[4],[compat]));
+        Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',requirements);});requirements();
         var pc=select(colors,'blue'), pe=select(effects,'heartbeat');
         root.appendChild(section(t[16],[text('p',t[17]),row(t[21],pc),row(t[22],pe),button(t[23],function(){return preview(pc.value,pe.value).then(checked).then(function(r){return r.message;});})]));
         root.appendChild(section(t[9],[text('p',t[18]),button(t[9],function(){var values={};keys.forEach(function(k){values[k]=fields[k].value;});return save(JSON.stringify(values)).then(checked).then(function(r){return r.message;});}),status]));

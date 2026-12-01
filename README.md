@@ -43,6 +43,10 @@ sh install.sh
 
 The installer copies the controller and configuration and enables the service. Stop other custom LED controllers first. Automatic status monitoring requires ZMS with the relevant APIs; manual effects do not require ZMS.
 
+## Hardware discovery and diagnostics
+
+`spooky-led leds` lists LED names, brightness limits and kernel triggers. `spooky-led detect` suggests a pair only when exactly one suitable blue and amber/yellow/orange status channel is found; it never changes configuration. `spooky-led doctor` checks the saved profiles against the available triggers and reports missing ZMS support. The installer will not automatically start or enable the service when diagnostics fail. In LuCI, review the detected pair and compatibility report, save explicitly, then restart. Two distinct LED channels are still required; an unsupported color or trigger must be reconfigured manually.
+
 ## Optional LuCI interface
 
 Install the base controller, then run `sh install-luci.sh` from the extracted archive. In LuCI, open **Services → Spooky LED**. Manage profiles, settings, service and physical LED preview. This restarts rpcd during installation; log in again if needed. [Details and removal](luci/README.md). Experimental; real-device integration testing is pending.

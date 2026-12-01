@@ -49,3 +49,5 @@ jobs:
           node --check luci/root/www/luci-static/resources/view/spooky-led/settings.js
           node -e "for (const f of process.argv.slice(1)) JSON.parse(require('fs').readFileSync(f, 'utf8'))" luci/root/usr/share/rpcd/acl.d/luci-app-spooky-led.json luci/root/usr/share/luci/menu.d/luci-app-spooky-led.json
           busybox ash luci/root/usr/libexec/rpcd/spooky-led list | node -e "const a=JSON.parse(require('fs').readFileSync(0,'utf8')); if(Object.keys(a).sort().join()!=='get,preview,save,service')process.exit(1)"
+      - name: Test LED discovery and diagnostics
+        run: busybox ash tests/diagnostics.test.sh
