@@ -1,0 +1,116 @@
+# Spooky LED
+
+**Give your router a heartbeat.**
+
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-00B5E2?logo=openwrt&logoColor=white)](https://openwrt.org/) ![Shell](https://img.shields.io/badge/Shell-ash-4EAA25) ![Status](https://img.shields.io/badge/status-experimental-orange) ![AI](https://img.shields.io/badge/AI-assisted-blueviolet)
+
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+A configurable LED controller for OpenWrt routers, with optional ZMS / Zapret / Steer integration. Originally designed for Xiaomi AX3000T; other routers can use their own LED names and supported triggers.
+
+## Features
+
+- Configurable colors and animations, custom patterns and manual control.
+- Automatic VPN status and Zapret strategy testing indication.
+- Night mode, event hooks and OpenWrt service autostart.
+
+## Installation
+
+Download the repository or release archive, extract it and transfer the files to your OpenWrt router (SCP/SFTP). Open the extracted directory in an SSH session as root and run:
+
+```sh
+sh install.sh
+```
+
+The installer copies the controller and configuration and enables the service. Stop other custom LED controllers first. Automatic status monitoring requires ZMS with the relevant APIs; manual effects do not require ZMS.
+
+## Configuration
+
+Edit `/etc/spooky-led.conf`. The default profile is:
+
+```sh
+NORMAL_COLOR=blue
+NORMAL_EFFECT=heartbeat
+TESTING_COLOR=white
+TESTING_EFFECT=breath
+ERROR_COLOR=orange
+ERROR_EFFECT=fast
+PRIORITY=error
+POLL_SECONDS=10
+```
+
+Restart the service after editing: `/etc/init.d/spooky-led restart`.
+
+For other routers, set `BLUE_LED` and `ORANGE_LED` to names under `/sys/class/leds/`. The two channels are independent; `white` enables both, and the actual color depends on hardware. `REQUIRE_VPN=0` monitors Steer without requiring its main VPN.
+
+## Effects
+
+| Effect | Description |
+| --- | --- |
+| `steady` | Constant light |
+| `heartbeat` | Heartbeat |
+| `breath` | Breathing or pulse-wave fallback |
+| `wave` | Variable-length pulse wave |
+| `slow` | Slow blink |
+| `fast` | Fast blink |
+| `double` | Double flash |
+| `triple` | Triple flash |
+| `pulse` | Short pulse |
+| `alternate` | Alternating channels |
+| `custom` | Custom pattern |
+| `morse` | SOS |
+| `timer` | Configurable timer |
+| `netdev` | Network activity |
+| `wifi-rx / wifi-tx` | Wi-Fi RX / TX |
+| `wifi-assoc / wifi-radio` | Wi-Fi association / radio |
+| `wifi-tpt` | Wi-Fi throughput activity |
+| `activity` | CPU activity (if supported) |
+| `off` | Off |
+
+### Custom patterns and night mode
+
+Pairs represent on/off (1/0) and duration in milliseconds. Empty night times disable the schedule.
+
+```sh
+TESTING_COLOR=white
+TESTING_EFFECT=custom
+CUSTOM_STEPS='1 150 0 150 1 300 0 150 1 600 0 800'
+NIGHT_START='23:00'
+NIGHT_END='07:00'
+```
+
+## Manual control
+
+```sh
+/etc/init.d/spooky-led stop
+spooky-led show white wave
+spooky-led show orange fast
+spooky-led show blue heartbeat
+/etc/init.d/spooky-led start
+```
+
+## Event hooks
+
+`spooky-led event ssh 30` requests an SSH indication for 30 seconds; `spooky-led clear-event` clears it. External scripts can trigger `ssh`, `internet`, `cpu`, `thermal`, `security`, `device`, `update` and `strategy`. These are hooks, not built-in detectors. Optional strategy-change detection is enabled with `STRATEGY_ALERT_SECONDS`. Higher-priority automatic states can override events.
+
+## Uninstall
+
+The configuration remains in `/etc/spooky-led.conf`.
+
+```sh
+/etc/init.d/spooky-led stop
+/etc/init.d/spooky-led disable
+rm -f /etc/init.d/spooky-led /usr/sbin/spooky-led
+rm -f /tmp/spooky-led.event
+/etc/init.d/led restart
+```
+
+## Notes
+
+- GPIO LEDs with binary brightness use a pulse wave instead of smooth breathing. Available effects depend on kernel triggers.
+- VPN status comes from Steer, not an independent traffic test or kill switch.
+- Back up your router configuration before installation. The complete package has not been hardware-tested.
+
+## Disclaimer
+
+User-directed project; source code and documentation generated with ChatGPT (OpenAI). Unofficial, experimental software provided as-is.

@@ -1,0 +1,116 @@
+# Spooky LED
+
+**Give your router a heartbeat.**
+
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-00B5E2?logo=openwrt&logoColor=white)](https://openwrt.org/) ![Shell](https://img.shields.io/badge/Shell-ash-4EAA25) ![Status](https://img.shields.io/badge/status-experimental-orange) ![AI](https://img.shields.io/badge/AI-assisted-blueviolet)
+
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+Настраиваемая LED-индикация для OpenWrt с интеграцией ZMS / Zapret / Steer. Изначально создана для Xiaomi AX3000T, но имена светодиодов и доступные эффекты можно адаптировать к другим роутерам.
+
+## Возможности
+
+- Цвета, анимации, свои последовательности и ручное управление.
+- Индикация VPN и автоподбора стратегий Zapret.
+- Ночной режим, внешние события и автозапуск.
+
+## Установка
+
+Скачайте архив репозитория или релиза, распакуйте и перенесите файлы на роутер (SCP/SFTP). Откройте каталог через SSH под root и выполните:
+
+```sh
+sh install.sh
+```
+
+Установщик скопирует файлы и включит службу. Сначала остановите другие контроллеры LED. Для автоматической индикации нужен ZMS с соответствующим API, для ручных эффектов ZMS не нужен.
+
+## Настройка
+
+Измените `/etc/spooky-led.conf`. Стандартный профиль:
+
+```sh
+NORMAL_COLOR=blue
+NORMAL_EFFECT=heartbeat
+TESTING_COLOR=white
+TESTING_EFFECT=breath
+ERROR_COLOR=orange
+ERROR_EFFECT=fast
+PRIORITY=error
+POLL_SECONDS=10
+```
+
+После изменения настроек: `/etc/init.d/spooky-led restart`.
+
+Для другого роутера укажите `BLUE_LED` и `ORANGE_LED` из `/sys/class/leds/`. `white` включает оба канала; фактический цвет зависит от оборудования. `REQUIRE_VPN=0` проверяет Steer без требования основного VPN.
+
+## Эффекты
+
+| Эффект | Описание |
+| --- | --- |
+| `steady` | Постоянное свечение |
+| `heartbeat` | Сердцебиение |
+| `breath` | Дыхание или волна импульсов |
+| `wave` | Волна импульсов |
+| `slow` | Медленное мигание |
+| `fast` | Быстрое мигание |
+| `double` | Двойная вспышка |
+| `triple` | Тройная вспышка |
+| `pulse` | Короткий импульс |
+| `alternate` | Чередование каналов |
+| `custom` | Своя анимация |
+| `morse` | SOS |
+| `timer` | Настраиваемый таймер |
+| `netdev` | Сетевая активность |
+| `wifi-rx / wifi-tx` | Приём / передача Wi-Fi |
+| `wifi-assoc / wifi-radio` | Ассоциация / радио Wi-Fi |
+| `wifi-tpt` | Активность Wi-Fi |
+| `activity` | Активность CPU (при поддержке) |
+| `off` | Выключено |
+
+### Свои анимации и ночной режим
+
+Каждая пара — состояние (1/0) и время в миллисекундах. Пустое время отключает ночной режим.
+
+```sh
+TESTING_COLOR=white
+TESTING_EFFECT=custom
+CUSTOM_STEPS='1 150 0 150 1 300 0 150 1 600 0 800'
+NIGHT_START='23:00'
+NIGHT_END='07:00'
+```
+
+## Ручное управление
+
+```sh
+/etc/init.d/spooky-led stop
+spooky-led show white wave
+spooky-led show orange fast
+spooky-led show blue heartbeat
+/etc/init.d/spooky-led start
+```
+
+## Внешние события
+
+`spooky-led event ssh 30` запрашивает индикацию SSH на 30 секунд; `spooky-led clear-event` отменяет событие. Внешние скрипты могут вызывать `ssh`, `internet`, `cpu`, `thermal`, `security`, `device`, `update`, `strategy`. Это готовые профили, а не автоматические детекторы. `STRATEGY_ALERT_SECONDS` включает опциональное обнаружение смены стратегии. Приоритетные состояния могут перекрывать события.
+
+## Удаление
+
+Конфигурация остаётся в `/etc/spooky-led.conf`.
+
+```sh
+/etc/init.d/spooky-led stop
+/etc/init.d/spooky-led disable
+rm -f /etc/init.d/spooky-led /usr/sbin/spooky-led
+rm -f /tmp/spooky-led.event
+/etc/init.d/led restart
+```
+
+## Примечания
+
+- GPIO без регулировки яркости имитирует дыхание волной импульсов. Эффекты зависят от триггеров ядра.
+- Статус VPN берётся из Steer, это не независимая проверка трафика и не kill switch.
+- Сохраните конфигурацию роутера. Итоговая сборка не прошла полное аппаратное тестирование.
+
+## Дисклеймер
+
+Идея и требования предложены пользователем. Код и документация созданы с помощью ChatGPT (OpenAI). Неофициальный экспериментальный проект, предоставляется как есть.

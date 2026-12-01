@@ -1,0 +1,116 @@
+# Spooky LED
+
+**Give your router a heartbeat.**
+
+[![OpenWrt](https://img.shields.io/badge/OpenWrt-00B5E2?logo=openwrt&logoColor=white)](https://openwrt.org/) ![Shell](https://img.shields.io/badge/Shell-ash-4EAA25) ![Status](https://img.shields.io/badge/status-experimental-orange) ![AI](https://img.shields.io/badge/AI-assisted-blueviolet)
+
+[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+
+适用于 OpenWrt 路由器的可配置 LED 控制器，支持 ZMS / Zapret / Steer 集成。最初为小米 AX3000T 设计，其他路由器可配置自身的 LED 名称及支持的触发器。
+
+## 功能
+
+- 自定义颜色、动画、闪烁序列和手动控制。
+- VPN 状态及 Zapret 策略测试指示。
+- 夜间模式、外部事件接口和开机自启。
+
+## 安装
+
+下载仓库或发布版压缩包，解压后通过 SCP/SFTP 将文件传到 OpenWrt 路由器。使用 root 账户通过 SSH 进入解压目录，执行：
+
+```sh
+sh install.sh
+```
+
+安装脚本会复制程序和配置并启用服务。请先停止其他自定义 LED 控制器。自动状态监控需要支持相关 API 的 ZMS；手动效果无需 ZMS。
+
+## 配置
+
+编辑 `/etc/spooky-led.conf`。默认配置如下：
+
+```sh
+NORMAL_COLOR=blue
+NORMAL_EFFECT=heartbeat
+TESTING_COLOR=white
+TESTING_EFFECT=breath
+ERROR_COLOR=orange
+ERROR_EFFECT=fast
+PRIORITY=error
+POLL_SECONDS=10
+```
+
+修改后执行 `/etc/init.d/spooky-led restart`。
+
+其他路由器请将 `BLUE_LED` 和 `ORANGE_LED` 设置为 `/sys/class/leds/` 中的名称。`white` 同时开启两个通道，实际颜色取决于硬件。`REQUIRE_VPN=0` 表示监控 Steer 而不要求主 VPN。
+
+## 灯光效果
+
+| 效果 | 说明 |
+| --- | --- |
+| `steady` | 常亮 |
+| `heartbeat` | 心跳 |
+| `breath` | 呼吸或脉冲波 |
+| `wave` | 脉冲波 |
+| `slow` | 慢闪 |
+| `fast` | 快闪 |
+| `double` | 双闪 |
+| `triple` | 三闪 |
+| `pulse` | 短脉冲 |
+| `alternate` | 双色交替 |
+| `custom` | 自定义序列 |
+| `morse` | SOS |
+| `timer` | 自定义定时闪烁 |
+| `netdev` | 网络活动 |
+| `wifi-rx / wifi-tx` | Wi-Fi 接收 / 发送 |
+| `wifi-assoc / wifi-radio` | Wi-Fi 关联 / 无线电状态 |
+| `wifi-tpt` | Wi-Fi 流量活动 |
+| `activity` | CPU 活动（如支持） |
+| `off` | 关闭 |
+
+### 自定义动画与夜间模式
+
+每对数值表示开关状态（1/0）及持续时间（毫秒）。夜间时间留空则禁用定时。
+
+```sh
+TESTING_COLOR=white
+TESTING_EFFECT=custom
+CUSTOM_STEPS='1 150 0 150 1 300 0 150 1 600 0 800'
+NIGHT_START='23:00'
+NIGHT_END='07:00'
+```
+
+## 手动控制
+
+```sh
+/etc/init.d/spooky-led stop
+spooky-led show white wave
+spooky-led show orange fast
+spooky-led show blue heartbeat
+/etc/init.d/spooky-led start
+```
+
+## 外部事件
+
+`spooky-led event ssh 30` 请求显示 SSH 事件 30 秒，`spooky-led clear-event` 清除事件。外部脚本可触发 `ssh`、`internet`、`cpu`、`thermal`、`security`、`device`、`update`、`strategy`。这些是事件接口，不是内置自动检测器。`STRATEGY_ALERT_SECONDS` 可启用策略变更检测。优先级更高的自动状态可覆盖事件。
+
+## 卸载
+
+配置文件 `/etc/spooky-led.conf` 会保留。
+
+```sh
+/etc/init.d/spooky-led stop
+/etc/init.d/spooky-led disable
+rm -f /etc/init.d/spooky-led /usr/sbin/spooky-led
+rm -f /tmp/spooky-led.event
+/etc/init.d/led restart
+```
+
+## 注意事项
+
+- 仅支持开关的 GPIO LED 使用脉冲波模拟呼吸效果。可用效果取决于内核触发器。
+- VPN 状态来自 Steer，不是独立的流量检测或断网保护。
+- 安装前建议备份路由器配置。完整软件包尚未进行全面硬件测试。
+
+## 免责声明
+
+项目创意及需求由用户提出，源代码及文档由 ChatGPT（OpenAI）辅助生成。非官方实验性软件，按现状提供。
