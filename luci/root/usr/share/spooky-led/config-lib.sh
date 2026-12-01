@@ -1,7 +1,10 @@
 #!/bin/sh
 # Fixed schema. Never execute configuration text supplied by an RPC client.
 KEYS='BLUE_LED ORANGE_LED NORMAL_COLOR NORMAL_EFFECT TESTING_COLOR TESTING_EFFECT ERROR_COLOR ERROR_EFFECT UNKNOWN_COLOR UNKNOWN_EFFECT UNKNOWN_AFTER POLL_SECONDS UBUS_TIMEOUT PRIORITY REQUIRE_VPN MONITOR_MODE FAST_ON_MS FAST_OFF_MS SLOW_ON_MS SLOW_OFF_MS TIMER_ON_MS TIMER_OFF_MS BREATH_MS NETDEV WIFI_PHY WAVE_STEPS CUSTOM_STEPS NIGHT_START NIGHT_END STRATEGY_COLOR STRATEGY_EFFECT SSH_COLOR SSH_EFFECT INTERNET_COLOR INTERNET_EFFECT CPU_COLOR CPU_EFFECT THERMAL_COLOR THERMAL_EFFECT SECURITY_COLOR SECURITY_EFFECT DEVICE_COLOR DEVICE_EFFECT UPDATE_COLOR UPDATE_EFFECT STRATEGY_ALERT_SECONDS DETECT_CPU CPU_THRESHOLD DETECT_THERMAL THERMAL_THRESHOLD DETECT_DEVICE DEVICE_ALERT_SECONDS DETECT_INTERNET INTERNET_TARGET INTERNET_INTERVAL INTERNET_FAILURES'
-valid_key() { case " $KEYS " in *" $1 "*) [ -n "$1" ];; *) return 1;; esac; }
+valid_key() {
+    case "$1" in ''|*[!A-Z_]*) return 1;; esac
+    case " $KEYS " in *" $1 "*) return 0;; *) return 1;; esac
+}
 valid_number() {
     case "$1" in ''|*[!0-9]*) return 1;; esac
     [ "${#1}" -le 6 ] || return 1
@@ -43,6 +46,7 @@ valid_value() {
         UNKNOWN_AFTER) valid_number "$2" 1 100; return $?;;
         POLL_SECONDS) valid_number "$2" 1 3600; return $?;;
         UBUS_TIMEOUT) valid_number "$2" 1 300; return $?;;
+        BREATH_MS) valid_number "$2" 50 60000; return $?;;
         *_MS) valid_number "$2" 1 60000; return $?;;
         STRATEGY_ALERT_SECONDS) valid_number "$2" 0 86400; return $?;;
         *_STEPS) valid_pattern "$2"; return $?;;

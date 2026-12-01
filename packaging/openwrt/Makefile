@@ -32,7 +32,7 @@ define Package/luci-app-spooky-led
   SUBMENU:=3. Applications
   TITLE:=LuCI interface for Spooky LED
   URL:=https://github.com/Farmilarington/Spooky-LED
-  DEPENDS:=+spooky-led +luci-base +rpcd +libubox
+  DEPENDS:=+spooky-led +luci-base +rpcd +jshn
   PKGARCH:=all
 endef
 

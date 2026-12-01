@@ -10,6 +10,8 @@ for key in $KEYS; do
 done
 valid_value BLUE_LED blue:status
 valid_value MONITOR_MODE standalone
+if valid_key 'BLUE_LED ORANGE_LED' || valid_value BREATH_MS 49; then exit 1; fi
+valid_value BREATH_MS 50
 valid_value INTERNET_TARGET 1.1.1.1
 if valid_value INTERNET_TARGET "$(printf '1.1.1.1\nfoo')" || valid_value INTERNET_TARGET '1.1.1.1;id'; then exit 1; fi
 valid_value NIGHT_START 23:59

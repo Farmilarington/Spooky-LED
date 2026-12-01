@@ -2,6 +2,9 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- Maintenance: unify startup checks across installation methods; preserve manual upgrade service choices, limit crash respawns, declare LuCI jshn dependency and align validation.
+- Regression tests for ZMS priorities, missing optional triggers, and invalid manual effects. No version bump.
+
 - Six appearance presets in LuCI and offline browser configurator.
 - Versioned JSON import/export with allowlisted fields and validation; no automatic save or hardware/network changes.
 - Shared schema parity tests and package version bump.

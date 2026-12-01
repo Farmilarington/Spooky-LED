@@ -13,10 +13,6 @@ for f in spooky-led.sh spooky-led.conf spooky-led.init LICENSE; do
     cp "$src/$f" "$dest/files/$f"
 done
 cp -R "$src/luci/root" "$dest/files/luci"
-# Only package installation uses this extra guard, including the default
-# OpenWrt post-install service start. No automatic LED writes on invalid setup.
-sed '/^start_service() {/a\
-    /usr/sbin/spooky-led doctor >/dev/null 2>\&1 || { logger -t spooky-led "Service not started: check spooky-led doctor"; return 0; }' \
-    "$src/spooky-led.init" > "$dest/files/spooky-led.init"
+# Keep the same init script and mandatory startup guard in both installation methods.
 sh -n "$dest/files/spooky-led.init"
 printf 'Staged %s\n' "$dest"

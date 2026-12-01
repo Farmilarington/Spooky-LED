@@ -26,7 +26,7 @@ apk add --allow-untrusted /tmp/luci-app-spooky-led-*.apk
 
 The APK packages are not signed by an already trusted router key. The explicit local-file option above bypasses signature trust for those files only; check the origin and checksums first. Never disable verification globally. Dependencies use the existing official feeds. Do not install APK files with opkg or IPK files with apk.
 
-The package manager may enable the init script automatically; the packaged start function runs diagnostics before launching the daemon. Review LED selection and monitoring mode, then run `spooky-led doctor` and restart. LuCI is optional. Its post-install hook restarts rpcd; sign in again if required.
+The package manager may enable the init script automatically; the same mandatory startup guard is used by both package and source installations. Optional trigger and temporarily unavailable ZMS warnings do not prevent startup; unsupported effects may remain dark. Review LED selection and monitoring mode, then run `spooky-led doctor` and restart. LuCI is optional. Its post-install hook restarts rpcd; sign in again if required.
 
 ## Remove
 

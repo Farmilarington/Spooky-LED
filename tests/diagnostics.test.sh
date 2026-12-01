@@ -25,6 +25,15 @@ grep -q 'OK   TESTING' "$TMP/report"
 printf '[none] timer heartbeat\n' > "$SPOOKY_LED_ROOT/yellow:status/trigger"
 if ctl doctor > "$TMP/report"; then exit 1; fi
 grep -q 'WARN TESTING' "$TMP/report"
+# Optional trigger warnings must not prevent the controller from starting.
+ctl check
+printf '\nPOLL_SECONDS=0\n' >> "$SPOOKY_CONF"
+if ctl check 2>/dev/null; then exit 1; fi
+printf '\nPOLL_SECONDS=10\n' >> "$SPOOKY_CONF"
+printf '[none] timer heartbeat pattern\n' > "$SPOOKY_LED_ROOT/yellow:status/trigger"
+# Startup is independent of temporary ZMS availability.
+printf '\nMONITOR_MODE=zms\n' >> "$SPOOKY_CONF"
+ctl check
 make_led blue:system '[none] timer heartbeat pattern'
 if ctl detect 2>/dev/null; then exit 1; fi
 [ "$(cat "$SPOOKY_LED_ROOT/blue:status/brightness")" = 0 ]

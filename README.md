@@ -45,11 +45,11 @@ Download the repository or release archive, extract it and transfer the files to
 sh install.sh
 ```
 
-The installer copies the controller and configuration and enables the service. Stop other custom LED controllers first. Automatic status monitoring requires ZMS with the relevant APIs; manual effects do not require ZMS.
+The installer preserves the configuration. On a fresh install it enables and starts the service if mandatory checks pass; on upgrades it preserves existing service choices. Stop other custom LED controllers first. Automatic status monitoring requires ZMS with the relevant APIs; manual effects do not require ZMS.
 
 ## Hardware discovery and diagnostics
 
-`spooky-led leds` lists LED names, brightness limits and kernel triggers. `spooky-led detect` suggests a pair only when exactly one suitable blue and amber/yellow/orange status channel is found; it never changes configuration. `spooky-led doctor` checks the saved profiles against the available triggers and reports missing ZMS support. The installer will not automatically start or enable the service when diagnostics fail. In LuCI, review the detected pair and compatibility report, save explicitly, then restart. Two distinct LED channels are still required; an unsupported color or trigger must be reconfigured manually.
+`spooky-led leds` lists LED names, brightness limits and kernel triggers. `spooky-led detect` suggests a pair only when exactly one suitable blue and amber/yellow/orange status channel is found; it never changes configuration. `spooky-led doctor` checks the saved profiles against the available triggers and reports missing ZMS support. Mandatory startup checks validate the LED pair and core polling settings. Optional trigger or ZMS warnings do not block startup. Manual upgrades preserve the existing running and autostart choices. In LuCI, review the detected pair and compatibility report, save explicitly, then restart. Two distinct LED channels are still required; an unsupported color or trigger must be reconfigured manually.
 
 ## Optional LuCI interface
 

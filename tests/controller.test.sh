@@ -36,5 +36,10 @@ ctl show blue heartbeat
 ctl show off off
 [ "$(cat "$B/brightness")" = 0 ]
 [ "$(cat "$Y/brightness")" = 0 ]
+ctl show blue steady
 if ctl show blue invalid; then exit 1; fi
+[ "$(cat "$B/brightness")" = 1 ]
+if ctl show invalid alternate; then exit 1; fi
+[ "$(cat "$B/brightness")" = 1 ]
+if ctl event ssh 08; then exit 1; fi
 printf 'Controller mock tests passed\n'

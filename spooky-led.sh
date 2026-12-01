@@ -130,10 +130,22 @@ init_leds() {
     YM=$(cat "$Y/max_brightness") || return 1
     [ "$B" != "$Y" ] && [ "$BM" -gt 0 ] && [ "$YM" -gt 0 ]
 }
+# Mandatory startup checks, independent of optional triggers and ZMS readiness.
+startup_check() {
+    init_leds || { echo 'Invalid or missing LED pair.' >&2; return 1; }
+    has_trigger "$B" none && has_trigger "$Y" none || { echo 'Both LED channels must support the none trigger.' >&2; return 1; }
+    bounded "$POLL_SECONDS" 1 3600 && bounded "$UNKNOWN_AFTER" 1 100 && bounded "$UBUS_TIMEOUT" 1 300 || {
+        echo 'Invalid polling, timeout or retry setting.' >&2; return 1;
+    }
+    case "${MONITOR_MODE:-zms}" in zms|standalone) :;; *) echo 'Invalid MONITOR_MODE.' >&2; return 1;; esac
+    case "$PRIORITY" in error|testing) :;; *) echo 'Invalid PRIORITY.' >&2; return 1;; esac
+    case "$REQUIRE_VPN" in 0|1) :;; *) echo 'Invalid REQUIRE_VPN.' >&2; return 1;; esac
+}
+
 reset_led() {
     printf 'none\n' > "$1/trigger" && printf '0\n' > "$1/brightness"
 }
-reset_both() { reset_led "$B" && reset_led "$Y"; }
+reset_both() { local rc=0; reset_led "$B" || rc=1; reset_led "$Y" || rc=1; return "$rc"; }
 # Linux pattern: пары яркость/мс. Нулевая длительность создаёт резкий переход.
 # Встроенные триггеры работают независимо от задержек ubus.
 pattern_raw() {
@@ -200,6 +212,8 @@ effect_one() {
 }
 apply() {
     local color="$1" eff="$2" sync=yes
+    case "$color" in blue|orange|white|off) :;; *) return 1;; esac
+    case "$eff" in steady|heartbeat|breath|wave|slow|fast|double|triple|pulse|alternate|custom|morse|timer|netdev|wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt|activity|off) :;; *) return 1;; esac
     reset_both || return 1
     if [ "$color" = off ] || [ "$eff" = off ]; then return 0; fi
     if [ "$eff" = alternate ]; then
@@ -240,7 +254,7 @@ profile() {
 # Один запрос на каждый метод; сначала проверяем код выхода ubus.
 # Не принимаем пустой JSON за отказ VPN. Не выводим JSON/подписки в журнал.
 read_state() {
-    local h s v u f z t fail=0
+    local h s v u f z t sf fail=0
     MODE=unknown
     STRATEGY=''
     case "${MONITOR_MODE:-zms}" in
@@ -251,6 +265,8 @@ read_state() {
     h=$(call health) || return 1
     s=$(field "$h" '@.dots.steer')
     case "$s" in 1) :;; 0|2|3|4) fail=1;; *) return 1;; esac
+    sf=$(field "$h" '@.steer_fail')
+    case "$sf" in true|1) fail=1;; esac
     if [ "$fail" -eq 0 ] && [ "$REQUIRE_VPN" = 1 ]; then
         v=$(call steer_status) || return 1
         u=$(field "$v" '@.main_vpn.state.up')
@@ -287,8 +303,7 @@ valid_event() {
 set_event() {
     local name="$1" seconds="$2" now
     valid_event "$name" || return 1
-    case "$seconds" in ''|*[!0-9]*) return 1;; esac
-    [ "$seconds" -ge 1 ] && [ "$seconds" -le 86400 ] || return 1
+    bounded "$seconds" 1 86400 || return 1
     now=$(date +%s) || return 1
     # mktemp + rename; содержимое не исполняется.
     local tmp
@@ -402,10 +417,10 @@ detector_mode() {
 
 run() {
     local old='' misses=0 last_strategy='' event now
-    init_leds || { log 'LED initialization failed'; return 1; }
+    startup_check || { log 'Startup validation failed; run spooky-led doctor'; return 1; }
     trap 'reset_both >/dev/null 2>&1; exit 0' TERM INT
     # До первого корректного ответа не показываем ложную норму.
-    profile unknown || return 1
+    profile unknown || { reset_both || return 1; log 'Unknown profile unsupported; LEDs off'; }
     old=unknown
     while :; do
         if read_state; then
@@ -446,8 +461,9 @@ case "${1:-run}" in
     leds) list_leds;;
     detect) detect_leds;;
     doctor) doctor;;
+    check) startup_check;;
     state) if read_state; then printf '%s\n' "$MODE"; else printf 'unknown\n'; exit 1; fi;;
     event) set_event "${2:-}" "${3:-30}";;
     clear-event) rm -f "$EVENT_FILE";;
-    *) echo 'Usage: spooky-led {run|state|leds|detect|doctor|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
+    *) echo 'Usage: spooky-led {run|state|leds|detect|doctor|check|show PROFILE|show COLOR EFFECT|event NAME [SECONDS]|clear-event}' >&2; exit 2;;
 esac
