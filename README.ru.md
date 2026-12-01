@@ -18,6 +18,10 @@
 
 [Скачать ZIP](https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.zip) · [Сообщить об ошибке](https://github.com/Farmilarington/Spooky-LED/issues/new/choose)
 
+## Установка пакетами (экспериментально)
+
+[Инструкция по APK/IPK](packaging/README.md) · [Сборки GitHub Actions](https://github.com/Farmilarington/Spooky-LED/actions/workflows/packages.yml). IPK для OpenWrt 24.10, APK для 25.12. Скачивайте артефакты только успешной сборки нужного формата. Установка из исходников ниже остаётся доступной. Установка пакетов на реальном роутере ещё не проверена.
+
 ## Установка
 
 ### Быстрая установка с роутера

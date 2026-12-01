@@ -18,6 +18,10 @@ A configurable LED controller for OpenWrt routers, with optional ZMS / Zapret / 
 
 [Download ZIP](https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.zip) · [Report a bug](https://github.com/Farmilarington/Spooky-LED/issues/new/choose)
 
+## Package-manager installation (experimental)
+
+[APK/IPK build and installation guide](packaging/README.md) · [CI package builds](https://github.com/Farmilarington/Spooky-LED/actions/workflows/packages.yml). Use IPK with OpenWrt 24.10 and APK with 25.12; download only successful matching artifacts. Source installation below remains available. Package installation on physical routers is not yet verified.
+
 ## Installation
 
 ### Quick start from the router

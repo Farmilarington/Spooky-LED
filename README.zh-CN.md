@@ -18,6 +18,10 @@
 
 [下载 ZIP](https://github.com/Farmilarington/Spooky-LED/archive/refs/heads/main.zip) · [报告问题](https://github.com/Farmilarington/Spooky-LED/issues/new/choose)
 
+## 软件包安装（实验性）
+
+[APK/IPK 安装与构建说明](packaging/README.md) · [CI 构建](https://github.com/Farmilarington/Spooky-LED/actions/workflows/packages.yml)。OpenWrt 24.10 使用 IPK，25.12 使用 APK。仅下载成功构建的对应格式。仍可使用下方源码安装方式，实机软件包安装尚未验证。
+
 ## 安装
 
 ### 在路由器上快速安装

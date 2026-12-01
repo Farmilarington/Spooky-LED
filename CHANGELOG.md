@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased — automatic events (0.5.0 development)
+## Unreleased — package builds (0.6.0 development)
+
+- OpenWrt SDK recipes for separate controller and LuCI packages, with conffile metadata and guarded package service startup.
+- GitHub Actions SDK builds for IPK (24.10.8) and APK (25.12.6) with pinned SDK checksums and downloadable CI artifacts.
+- Staging tests, package installation guide and multilingual links. Physical package installation remains unverified.
 
 - Opt-in CPU, thermal, DHCP lease and ICMP endpoint detectors with priority arbitration, hysteresis and debounce.
 - All detectors off by default; old configurations retained. No client identifiers logged.

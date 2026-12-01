@@ -53,3 +53,8 @@ jobs:
         run: busybox ash tests/diagnostics.test.sh
       - name: Test automatic detectors using simulated inputs
         run: busybox ash tests/detectors.test.sh
+      - name: Validate OpenWrt packaging staging
+        run: |
+          busybox ash -n packaging/stage-sdk.sh
+          bash -n packaging/build-sdk.sh
+          busybox ash tests/packaging.test.sh
