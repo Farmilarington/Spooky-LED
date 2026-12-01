@@ -18,12 +18,12 @@ Give your OpenWrt router a heartbeat: LED effects, optional ZMS / Zapret / Steer
 
 | Firmware / goal | Download | Guide |
 | --- | --- | --- |
-| OpenWrt 24.10 / opkg | [Download IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218/artifacts/15495655871) | [IPK instructions](guides/START.en.md#ipk) |
-| OpenWrt 25.12 / apk | [Download APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218/artifacts/15494507962) | [APK instructions](guides/START.en.md#apk) |
-| Other / no package manager / no GitHub account | [Download tested source ZIP](https://github.com/Farmilarington/Spooky-LED/archive/4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b.zip) | [Source instructions](guides/START.en.md#source) |
+| OpenWrt 24.10 / opkg | [Download IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469) | [IPK instructions](guides/START.en.md#ipk) |
+| OpenWrt 25.12 / apk | [Download APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) | [APK instructions](guides/START.en.md#apk) |
+| Other / no package manager / no GitHub account | [Download tested source ZIP](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.zip) | [Source instructions](guides/START.en.md#source) |
 | Just try the effects | [Open configurator](https://farmilarington.github.io/Spooky-LED/) | No installation |
 
-Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHub sign-in is required for Actions artifact downloads; these particular artifacts expire on 31 December 2026. If unavailable, use the [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218) or the permanent source archive above. No formal release or trusted package feed is published yet.
+Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHub sign-in is required for Actions artifact downloads; these particular artifacts expire on 31 December 2026. If unavailable, use the [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802) or the permanent source archive above. No formal release or trusted package feed is published yet.
 
 **After installation:** open LuCI → Services → Spooky LED, select your LED channels and monitoring mode, save, then restart. [Full first-start instructions](guides/START.en.md#setup).
 
@@ -32,27 +32,27 @@ Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHu
 
 ## Find your style
 
-**Heartbeat** — The everyday choice. Blue heartbeat, white testing, fast orange warning.
+<img src="assets/presets/heartbeat.svg" width="30" height="30" alt=""> **Heartbeat** — The everyday choice. Blue heartbeat, white testing, fast orange warning.
 
 *Something in the machine is alive.*
 
-**Ghost** — For a calmer setup. White breathing, white testing wave, double orange error flash.
+<img src="assets/presets/ghost.svg" width="30" height="30" alt=""> **Ghost** — For a calmer setup. White breathing, white testing wave, double orange error flash.
 
 *The ghost is in the shell.*
 
-**Stealth** — For bedrooms and dark setups. Normal and testing stay dark; a short orange pulse signals an error.
+<img src="assets/presets/stealth.svg" width="30" height="30" alt=""> **Stealth** — For bedrooms and dark setups. Normal and testing stay dark; a short orange pulse signals an error.
 
 *Seen by nobody. Listening to nothing but its own status.*
 
-**Cyberpunk** — For a custom desk or field rig. Irregular blue pulses, white testing wave, triple orange error flash.
+<img src="assets/presets/cyberpunk.svg" width="30" height="30" alt=""> **Cyberpunk** — For a custom desk or field rig. Irregular blue pulses, white testing wave, triple orange error flash.
 
 *Night City called. Your router declined the connection.*
 
-**Minimal** — For people who want readable status without constant flashing. Solid blue, slow white testing, solid orange error.
+<img src="assets/presets/minimal.svg" width="30" height="30" alt=""> **Minimal** — For people who want readable status without constant flashing. Solid blue, slow white testing, solid orange error.
 
 *Less light, more signal.*
 
-**Network Monitor** — For watching interface link/activity. Blue netdev, white testing heartbeat, fast orange error. Requires the netdev trigger.
+<img src="assets/presets/network-monitor.svg" width="30" height="30" alt=""> **Network Monitor** — For watching interface link/activity. Blue netdev, white testing heartbeat, fast orange error. Requires the netdev trigger.
 
 *A heartbeat measured in packets.*
 

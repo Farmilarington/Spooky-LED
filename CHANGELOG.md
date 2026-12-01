@@ -2,6 +2,8 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- Unified original SVG identity, six preset icons, new README banner, favicon, matching offline/LuCI marks. Download links refreshed to successful 0.7.0 builds containing the redesigned LuCI; no controller changes.
+
 - LuCI usability: simple style cards, signal meanings, hardware selection and explicit save/restart, with advanced options collapsed. Tested against mocked RPC in three languages; no controller or RPC changes.
 
 - Redesigned browser configurator as a three-screen setup wizard with explicit hardware selection, event preview, readable download summary and install guide. No controller or package changes.

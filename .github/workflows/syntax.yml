@@ -68,3 +68,5 @@ jobs:
         run: node tests/configurator-ui.test.js
       - name: Test LuCI simple view and save flow
         run: node tests/luci-ui.test.js
+      - name: Check shared visual identity assets
+        run: node tests/brand.test.js

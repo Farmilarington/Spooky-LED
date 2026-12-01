@@ -13,7 +13,7 @@ for(const p of docs){
 for(const p of docs.filter(p=>p.includes('/START.'))){
  const s=fs.readFileSync(p,'utf8');
  for(const f of ["spooky-led_0.7.0-r1_all.ipk","luci-app-spooky-led_0.7.0-r1_all.ipk","spooky-led-0.7.0-r1.apk","luci-app-spooky-led-0.7.0-r1.apk"])assert.ok(s.includes(f),p+': missing '+f);
- assert.ok(s.includes('4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b'));
+ assert.ok(s.includes('af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606'));
  assert.ok(s.includes('sha256sum -c SHA256SUMS'));
 }
 console.log('Documentation links and package examples verified');

@@ -18,12 +18,12 @@ OpenWrt LED 控制器：灯光效果、可选 ZMS / Zapret / Steer 集成、本�
 
 | 固件 / 目标 | 下载 | 指南 |
 | --- | --- | --- |
-| OpenWrt 24.10 / opkg | [下载 IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218/artifacts/15495655871) | [IPK 安装](guides/START.zh-CN.md#ipk) |
-| OpenWrt 25.12 / apk | [下载 APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218/artifacts/15494507962) | [APK 安装](guides/START.zh-CN.md#apk) |
-| 其他版本 / 无 GitHub 账号 | [下载已测试源码 ZIP](https://github.com/Farmilarington/Spooky-LED/archive/4c80c5f7fce99e14c961c43cdf4a83f2b90ded6140e6ff1b32704517e31b478b.zip) | [源码安装](guides/START.zh-CN.md#source) |
+| OpenWrt 24.10 / opkg | [下载 IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469) | [IPK 安装](guides/START.zh-CN.md#ipk) |
+| OpenWrt 25.12 / apk | [下载 APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) | [APK 安装](guides/START.zh-CN.md#apk) |
+| 其他版本 / 无 GitHub 账号 | [下载已测试源码 ZIP](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.zip) | [源码安装](guides/START.zh-CN.md#source) |
 | 只想预览效果 | [打开配置工具](https://farmilarington.github.io/Spooky-LED/) | 无需安装 |
 
-软件包 ZIP 包含控制器、可选 LuCI 组件及 SHA256SUMS。下载 GitHub Actions 构建产物需要登录；这些产物于 2026 年 12 月 31 日过期。若无法下载，请打开[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46661613218)或使用上方长期有效的源码归档。尚未发布正式版本或可信软件源。
+软件包 ZIP 包含控制器、可选 LuCI 组件及 SHA256SUMS。下载 GitHub Actions 构建产物需要登录；这些产物于 2026 年 12 月 31 日过期。若无法下载，请打开[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802)或使用上方长期有效的源码归档。尚未发布正式版本或可信软件源。
 
 **安装后：** LuCI → 服务 → Spooky LED → 选择 LED 和监控模式 → 保存 → 重启。[首次配置步骤](guides/START.zh-CN.md#setup)。
 
@@ -32,27 +32,27 @@ OpenWrt LED 控制器：灯光效果、可选 ZMS / Zapret / Steer 集成、本�
 
 ## 选择你的风格
 
-**Heartbeat** — 日常使用。蓝色心跳、测试时白色呼吸、故障时橙色快闪。
+<img src="assets/presets/heartbeat.svg" width="30" height="30" alt=""> **Heartbeat** — 日常使用。蓝色心跳、测试时白色呼吸、故障时橙色快闪。
 
 *机器内部似乎有什么活着。*
 
-**Ghost** — 安静的桌面。白色呼吸、测试时白色波动、故障时橙色双闪。
+<img src="assets/presets/ghost.svg" width="30" height="30" alt=""> **Ghost** — 安静的桌面。白色呼吸、测试时白色波动、故障时橙色双闪。
 
 *幽灵住进了外壳。*
 
-**Stealth** — 适合卧室和暗光环境。正常与测试时熄灭，故障时橙色短脉冲。
+<img src="assets/presets/stealth.svg" width="30" height="30" alt=""> **Stealth** — 适合卧室和暗光环境。正常与测试时熄灭，故障时橙色短脉冲。
 
 *无人看见，却始终值守。*
 
-**Cyberpunk** — 适合个性化设备。蓝色不规则脉冲、测试时白色波动、故障时橙色三闪。
+<img src="assets/presets/cyberpunk.svg" width="30" height="30" alt=""> **Cyberpunk** — 适合个性化设备。蓝色不规则脉冲、测试时白色波动、故障时橙色三闪。
 
 *夜之城来电，路由器拒绝连接。*
 
-**Minimal** — 适合不喜欢持续闪烁的人。蓝色常亮、测试时白色慢闪、故障时橙色常亮。
+<img src="assets/presets/minimal.svg" width="30" height="30" alt=""> **Minimal** — 适合不喜欢持续闪烁的人。蓝色常亮、测试时白色慢闪、故障时橙色常亮。
 
 *更少灯光，更多信息。*
 
-**Network Monitor** — 观察网络接口链路和活动。蓝色 netdev、测试时白色心跳、故障时橙色快闪。需支持 netdev 触发器。
+<img src="assets/presets/network-monitor.svg" width="30" height="30" alt=""> **Network Monitor** — 观察网络接口链路和活动。蓝色 netdev、测试时白色心跳、故障时橙色快闪。需支持 netdev 触发器。
 
 *用数据包测量心跳。*
 
