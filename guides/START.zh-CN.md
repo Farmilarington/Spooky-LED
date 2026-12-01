@@ -39,7 +39,7 @@ fi
 <a id="ipk"></a>
 ## 2A. IPK — OpenWrt 24.10（LuCI）
 
-1. [下载 IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469)，登录 GitHub 后解压。[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802)；若过期请使用 2C。
+1. [下载 IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15530806173)，登录 GitHub 后解压。[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242)；若过期请使用 2C。
 2. 对照 SHA256SUMS 校验文件：Linux/macOS 使用 `sha256sum -c SHA256SUMS`（macOS 也可用 `shasum -a 256 -c SHA256SUMS`）；Windows 对每个文件运行 `Get-FileHash -Algorithm SHA256` 并比较。
 3. LuCI → **系统 → 软件包**，更新列表，再选择上传软件包，上传并安装 `spooky-led_0.7.0-r1_all.ipk`。不要上传 ZIP 或强制安装。
 4. 如需网页界面，再安装 `luci-app-spooky-led_0.7.0-r1_all.ipk`。重新打开 LuCI，必要时重新登录。
@@ -63,7 +63,7 @@ sha256sum -c SHA256SUMS && opkg update && \
 <a id="apk"></a>
 ## 2B. APK — OpenWrt 25.12（SSH）
 
-1. [下载 APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) 并解压，需要 GitHub 账号。[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802)；若过期请使用 2C。
+1. [下载 APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15528112932) 并解压，需要 GitHub 账号。[构建页面](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242)；若过期请使用 2C。
 2. 将两个 APK 和 SHA256SUMS 通过 SCP 上传到 /tmp（例如 WinSCP 的 SCP 模式），或在解压目录的**电脑端**执行：
 
 ```sh
@@ -88,8 +88,8 @@ sha256sum -c SHA256SUMS && apk update && \
 ```sh
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
-  wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.tar.gz && \
-  tar -xzf spooky-led.tar.gz && cd Spooky-LED-af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606
+  wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.tar.gz && \
+  tar -xzf spooky-led.tar.gz && cd Spooky-LED-11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819
 ```
 
 下载的是已成功构建软件包的固定源码版本。第一段命令只下载和解压。检查代码后单独执行安装命令：
@@ -104,12 +104,12 @@ sh install.sh
 sh install-luci.sh
 ```
 
-若路由器无法下载 GitHub，请在手机/电脑[下载 TAR.GZ](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.tar.gz)，改名为 `spooky-led.tar.gz`，通过 SCP 上传到 /tmp，然后执行：
+若路由器无法下载 GitHub，请在手机/电脑[下载 TAR.GZ](https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.tar.gz)，改名为 `spooky-led.tar.gz`，通过 SCP 上传到 /tmp，然后执行：
 
 ```sh
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
-  tar -xzf /tmp/spooky-led.tar.gz && cd Spooky-LED-af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606 && \
+  tar -xzf /tmp/spooky-led.tar.gz && cd Spooky-LED-11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819 && \
   sh install.sh
 ```
 

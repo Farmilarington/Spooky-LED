@@ -14,16 +14,18 @@ Give your OpenWrt router a heartbeat: LED effects, optional ZMS / Zapret / Steer
 
 ## Start here
 
+[**Install Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=en)
+
 ### Choose your installation
 
 | Firmware / goal | Download | Guide |
 | --- | --- | --- |
-| OpenWrt 24.10 / opkg | [Download IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469) | [IPK instructions](guides/START.en.md#ipk) |
-| OpenWrt 25.12 / apk | [Download APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) | [APK instructions](guides/START.en.md#apk) |
-| Other / no package manager / no GitHub account | [Download tested source ZIP](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.zip) | [Source instructions](guides/START.en.md#source) |
+| OpenWrt 24.10 / opkg | [Download IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15530806173) | [IPK instructions](guides/START.en.md#ipk) |
+| OpenWrt 25.12 / apk | [Download APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15528112932) | [APK instructions](guides/START.en.md#apk) |
+| Other / no package manager / no GitHub account | [Download tested source ZIP](https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.zip) | [Source instructions](guides/START.en.md#source) |
 | Just try the effects | [Open configurator](https://farmilarington.github.io/Spooky-LED/) | No installation |
 
-Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHub sign-in is required for Actions artifact downloads; these particular artifacts expire on 31 December 2026. If unavailable, use the [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802) or the permanent source archive above. No formal release or trusted package feed is published yet.
+Package ZIPs contain the controller, optional LuCI package and SHA256SUMS. GitHub sign-in is required for Actions artifact downloads; these particular artifacts expire on 31 December 2026. If unavailable, use the [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242) or the permanent source archive above. No formal release or trusted package feed is published yet.
 
 **After installation:** open LuCI → Services → Spooky LED, select your LED channels and monitoring mode, save, then restart. [Full first-start instructions](guides/START.en.md#setup).
 

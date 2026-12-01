@@ -14,16 +14,18 @@
 
 ## Начать отсюда
 
+[**Установить Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=ru)
+
 ### Выберите способ установки
 
 | Прошивка / задача | Скачать | Инструкция |
 | --- | --- | --- |
-| OpenWrt 24.10 / opkg | [Скачать IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469) | [Установка IPK](guides/START.ru.md#ipk) |
-| OpenWrt 25.12 / apk | [Скачать APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) | [Установка APK](guides/START.ru.md#apk) |
-| Другая версия / нет аккаунта GitHub | [Скачать проверенные исходники ZIP](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.zip) | [Установка из архива](guides/START.ru.md#source) |
+| OpenWrt 24.10 / opkg | [Скачать IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15530806173) | [Установка IPK](guides/START.ru.md#ipk) |
+| OpenWrt 25.12 / apk | [Скачать APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15528112932) | [Установка APK](guides/START.ru.md#apk) |
+| Другая версия / нет аккаунта GitHub | [Скачать проверенные исходники ZIP](https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.zip) | [Установка из архива](guides/START.ru.md#source) |
 | Просто попробовать эффекты | [Открыть конфигуратор](https://farmilarington.github.io/Spooky-LED/) | Без установки |
 
-В ZIP с пакетами находятся контроллер, необязательный LuCI и SHA256SUMS. Для скачивания артефактов GitHub Actions нужен вход в GitHub; эти артефакты доступны до 31 декабря 2026 года. Если ссылка не работает, откройте [страницу сборки](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802) либо используйте постоянный архив исходников выше. Отдельного релиза и доверенного пакетного репозитория пока нет.
+В ZIP с пакетами находятся контроллер, необязательный LuCI и SHA256SUMS. Для скачивания артефактов GitHub Actions нужен вход в GitHub; эти артефакты доступны до 31 декабря 2026 года. Если ссылка не работает, откройте [страницу сборки](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242) либо используйте постоянный архив исходников выше. Отдельного релиза и доверенного пакетного репозитория пока нет.
 
 **После установки:** LuCI → Службы → Spooky LED → выбрать LED и режим мониторинга → сохранить → перезапустить. [Подробная инструкция первого запуска](guides/START.ru.md#setup).
 

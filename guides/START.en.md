@@ -39,7 +39,7 @@ Choose one installation method below. Do not mix package-managed and manual inst
 <a id="ipk"></a>
 ## 2A. IPK — OpenWrt 24.10 (recommended with LuCI)
 
-1. [Download the IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15517992469), sign in to GitHub if required, and extract it. See [the build](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802) if the direct link fails. If the artifact expired, use method 2C.
+1. [Download the IPK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15530806173), sign in to GitHub if required, and extract it. See [the build](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242) if the direct link fails. If the artifact expired, use method 2C.
 2. Check SHA256SUMS against the package files before installing. On Linux/macOS, run `sha256sum -c SHA256SUMS` (or `shasum -a 256 -c SHA256SUMS` on macOS) inside the extracted folder; on Windows use `Get-FileHash -Algorithm SHA256` for each file and compare the values.
 3. In LuCI open **System → Software** and click **Update lists**. Then choose **Upload Package**, select `spooky-led_0.7.0-r1_all.ipk`, upload and install it. Do not upload the ZIP or force installation if an error appears.
 4. Repeat for `luci-app-spooky-led_0.7.0-r1_all.ipk` if you want the web interface. Reopen LuCI; log in again if required.
@@ -63,7 +63,7 @@ For controller-only use, omit the second package from the install command.
 <a id="apk"></a>
 ## 2B. APK — OpenWrt 25.12 (SSH)
 
-1. [Download the APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802/artifacts/15519651273) and extract it. The download requires a GitHub account; [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46705696802). If expired, use method 2C.
+1. [Download the APK ZIP](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242/artifacts/15528112932) and extract it. The download requires a GitHub account; [build page](https://github.com/Farmilarington/Spooky-LED/actions/runs/46725535242). If expired, use method 2C.
 2. Transfer the two APK files and SHA256SUMS to /tmp on the router (SCP mode, e.g. WinSCP). From the extracted folder, run **on your computer**:
 
 ```sh
@@ -88,8 +88,8 @@ Use this method if packages are unavailable or your firmware uses a different pa
 ```sh
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
-  wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.tar.gz && \
-  tar -xzf spooky-led.tar.gz && cd Spooky-LED-af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606
+  wget -O spooky-led.tar.gz https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.tar.gz && \
+  tar -xzf spooky-led.tar.gz && cd Spooky-LED-11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819
 ```
 
 This downloads the exact source revision used for the successful package builds, not a moving branch. The first block only downloads and extracts files. Inspect them before running the next block:
@@ -104,12 +104,12 @@ sh install.sh
 sh install-luci.sh
 ```
 
-If the router cannot download from GitHub, [download the TAR.GZ](https://github.com/Farmilarington/Spooky-LED/archive/af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606.tar.gz) on your phone/computer, rename it to `spooky-led.tar.gz`, transfer it to /tmp on the router via SCP, and run:
+If the router cannot download from GitHub, [download the TAR.GZ](https://github.com/Farmilarington/Spooky-LED/archive/11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819.tar.gz) on your phone/computer, rename it to `spooky-led.tar.gz`, transfer it to /tmp on the router via SCP, and run:
 
 ```sh
 cd /tmp
 work=$(mktemp -d /tmp/spooky-install.XXXXXX) && cd "$work" && \
-  tar -xzf /tmp/spooky-led.tar.gz && cd Spooky-LED-af439d1310ae9e329795e66fc7ee8767246a58e24a7c009c0b7e9891a3138606 && \
+  tar -xzf /tmp/spooky-led.tar.gz && cd Spooky-LED-11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819 && \
   sh install.sh
 ```
 

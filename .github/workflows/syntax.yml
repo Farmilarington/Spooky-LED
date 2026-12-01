@@ -70,3 +70,5 @@ jobs:
         run: node tests/luci-ui.test.js
       - name: Check shared visual identity assets
         run: node tests/brand.test.js
+      - name: Test download page and artifact expiry
+        run: node tests/install-page.test.js

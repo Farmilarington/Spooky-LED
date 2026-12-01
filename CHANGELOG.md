@@ -2,6 +2,8 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- Dedicated localized website installation page with firmware selection, verified CI download links, artifact expiry guard, no-account source fallback, exact filenames and next steps. No controller changes.
+
 - Unified original SVG identity, six preset icons, new README banner, favicon, matching offline/LuCI marks. Download links refreshed to successful 0.7.0 builds containing the redesigned LuCI; no controller changes.
 
 - LuCI usability: simple style cards, signal meanings, hardware selection and explicit save/restart, with advanced options collapsed. Tested against mocked RPC in three languages; no controller or RPC changes.
