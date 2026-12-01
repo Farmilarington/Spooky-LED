@@ -77,33 +77,39 @@ return view.extend({
     render: function(data) {
         var lang=(document.documentElement.lang || navigator.language || 'en').slice(0,2);
         if (!strings[lang]) lang='en';
-        var t=strings[lang], fields={}, buttons=[], busy=false;
+        var t=strings[lang], fields={}, buttons=[], inputs=[], busy=false;
+        var q={en:['Choose a style','Your router','Apply settings','Advanced settings and diagnostics','Save and restart','Save only','Unsaved changes','No unsaved changes','Signal meanings','Discard edits','Save and restart starts the service even if stopped. Save only leaves it unchanged.','Saved; restart requested. Check service status.','Saved, but restart failed: ','Save failed; no restart requested: ','Without ZMS','With ZMS / Steer','First physical LED','Second physical LED','Monitoring mode','Custom style','Service controls','Import / export appearance'],ru:['Выбери стиль','Твой роутер','Примени настройки','Расширенные настройки и диагностика','Сохранить и перезапустить','Только сохранить','Есть несохранённые изменения','Нет несохранённых изменений','Что означают сигналы','Отменить правки','Сохранение с перезапуском запустит даже остановленную службу. Только сохранение не меняет её состояние.','Сохранено, запрошен перезапуск. Проверь статус службы.','Конфиг сохранён, но перезапуск не удался: ','Сохранение не удалось, перезапуск не запрошен: ','Без ZMS','С ZMS / Steer','Первый физический LED','Второй физический LED','Режим работы','Свой стиль','Управление службой','Импорт и экспорт оформления'],zh:['选择风格','路由器','应用配置','高级设置与诊断','保存并重启','仅保存','有未保存的修改','无未保存的修改','信号含义','撤销修改','保存并重启会启动已停止的服务。仅保存不改变服务状态。','已保存并请求重启，请检查服务状态。','已保存，但重启失败：','保存失败，未请求重启：','无 ZMS','使用 ZMS / Steer','第一个物理 LED','第二个物理 LED','监控模式','自定义','服务管理','导入与导出外观']}[lang];
         var status=text('p','',{'role':'status','aria-live':'polite'});
         var serviceState=text('p','');
-        var root=E('div'), settings=data.settings || {}, leds=data.leds || [];
-        function setStatus(d) { serviceState.textContent=(d.running?t[1]:t[2])+' · '+(d.enabled?t[3]:t[4]); }
+        var root=E('div'), settings=data.settings || {}, leds=data.leds || [], saved={}, running=!!data.running;
+        keys.forEach(function(k){saved[k]=String(settings[k]==null?'':settings[k]);});
+        var dirtyState=text('p','',{'role':'status'}), chosen=text('strong',''), signalList=E('div'), warning=text('p',''), tiles=E('div',{'style':'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:6px'}), tileButtons={};
+        var styleBox=E('div'), hardwareBox=E('div'), applyBox=E('div'), serviceBox=E('details'), advanced=E('details');
+        function setStatus(d) { running=!!d.running; serviceState.textContent=(d.running?t[1]:t[2])+' · '+(d.enabled?t[3]:t[4]); }
         setStatus(data);
-        function button(label, fn) {
-            var b=text('button',label,{'type':'button','class':'btn cbi-button'});
+        function syncButtons(){buttons.forEach(function(b){b.disabled=busy||(b.guard&&!b.guard());});inputs.forEach(function(el){el.disabled=busy;});}
+        function button(label, fn, guard, primary) {
+            var b=text('button',label,{'type':'button','class':'btn cbi-button'+(primary?' cbi-button-apply':''),'style':'margin:3px;white-space:normal'});
             b.addEventListener('click',function(){
-                if(busy)return; busy=true; buttons.forEach(function(x){x.disabled=true;});
-                Promise.resolve().then(fn).then(function(r){status.textContent=r || '';}).catch(function(e){status.textContent=t[24]+': '+e.message;}).finally(function(){busy=false;buttons.forEach(function(x){x.disabled=false;});});
+                if(busy||(guard&&!guard()))return; busy=true;syncButtons();
+                Promise.resolve().then(fn).then(function(r){status.textContent=r || '';}).catch(function(e){status.textContent=t[24]+': '+e.message;}).finally(function(){busy=false;update();});
             });
-            buttons.push(b); return b;
+            b.guard=guard||null;buttons.push(b); return b;
         }
         function row(label, el) { return E('div',{'class':'cbi-value'},[text('label',label,{'class':'cbi-value-title'}),E('div',{'class':'cbi-value-field'},[el])]); }
-        function field(k, choices) {
+        function field(k, choices, title, labels) {
             var value=String(settings[k] == null ? '' : settings[k]), el;
-            if(choices) { choices=choices.slice();if(choices.indexOf(value)<0)choices.unshift(value);el=select(choices,value); }
+            if(choices) { choices=choices.slice();if(choices.indexOf(value)<0)choices.unshift(value);el=select(choices,value);if(labels)Array.from(el.options||el.children).forEach(function(o){var i=choices.indexOf(o.value);if(i>=0)o.textContent=labels[i];}); }
             else { el=E('input',{'class':'cbi-input-text','type':k.indexOf('NIGHT_')===0?'time':'text'});el.value=value; }
-            el.setAttribute('aria-label',k);fields[k]=el;return row(k,el);
+            el.setAttribute('aria-label',k);fields[k]=el;inputs.push(el);return row(title||k,el);
         }
         function section(title, content){return E('div',{'class':'cbi-section'},[text('h3',title)].concat(content));}
         function refresh(){return get().then(checked).then(function(d){setStatus(d);return d;});}
         var actions=['start','stop','restart','enable','disable'], actionNames=[t[11],t[12],t[10],t[13],t[14]];
         root.appendChild(text('h2','Spooky LED'));
         root.appendChild(E('p',{},[text('a',t[19],{href:'https://farmilarington.github.io/Spooky-LED/',target:'_blank',rel:'noopener noreferrer'})]));
-        root.appendChild(section(t[0],[serviceState,E('div',{},actions.map(function(a,i){return button(actionNames[i],function(){return service(a).then(checked).then(function(r){return refresh().then(function(){return r.message;});});});}).concat([button(t[15],function(){return refresh().then(function(){return '';});})]))]));
+        root.appendChild(serviceState);serviceBox.appendChild(text('summary',q[20]));serviceBox.appendChild(section(t[0],[E('div',{},actions.map(function(a,i){return button(actionNames[i],function(){return service(a).then(checked).then(function(r){return refresh().then(function(){return r.message;});});});}).concat([button(t[15],function(){return refresh().then(function(){return '';});})]))]));
+        root.appendChild(styleBox);root.appendChild(hardwareBox);root.appendChild(applyBox);root.appendChild(serviceBox);advanced.appendChild(text('summary',q[3]));root.appendChild(advanced);
         var names=leds.map(function(d){return d.name;});
         var help={en:['Hardware diagnostics (saved config)','Use detected LED pair','No unique pair detected. Select manually.','Suggested pair applied to form only; save and restart to apply.','Selected profile compatibility (unsaved form)','Missing trigger: '],ru:['Диагностика оборудования (сохранённый конфиг)','Подставить найденную пару LED','Однозначная пара не найдена. Выбери вручную.','Пара подставлена в форму. Для применения сохрани и перезапусти.','Совместимость профилей (текущая форма)','Нет триггера: '],zh:['硬件诊断（已保存配置）','使用检测到的 LED 对','未找到唯一匹配，请手动选择。','已填入表单，保存并重启后生效。','配置兼容性（当前表单）','缺少触发器：']}[lang];
         var diag=text('pre',data.diagnostics || '—'), match=String(data.suggestion || '').match(/^BLUE_LED=([^\n]+)\nORANGE_LED=([^\n]+)$/);
@@ -119,29 +125,44 @@ return view.extend({
                 out.push((missing?'WARN ':'OK   ')+p+(missing?' · '+help[5]+missing:''));
             });compat.textContent=out.join('\n');
         }
-        root.appendChild(section(t[5],[text('p',t[20]),field('BLUE_LED',names),field('ORANGE_LED',names),field('MONITOR_MODE',['zms','standalone']),field('PRIORITY',['error','testing']),field('REQUIRE_VPN',['1','0']),field('NIGHT_START'),field('NIGHT_END')]));
+        hardwareBox.appendChild(section('2. '+q[1],[text('p',t[20]),field('BLUE_LED',names,q[16]),field('ORANGE_LED',names,q[17]),field('MONITOR_MODE',['standalone','zms'],q[18],[q[14],q[15]]),warning]));
+        advanced.appendChild(section(t[5],[field('PRIORITY',['error','testing']),field('REQUIRE_VPN',['1','0']),field('NIGHT_START'),field('NIGHT_END')]));
         var cards=profiles.map(function(p,i){return section(profileLabels[lang][i],[field(p+'_COLOR',colors),field(p+'_EFFECT',effects)]);});
-        root.appendChild(section(t[7],cards));
+        advanced.appendChild(section(t[7],cards));
         var detectorKeys=["DETECT_CPU","CPU_THRESHOLD","DETECT_THERMAL","THERMAL_THRESHOLD","DETECT_DEVICE","DEVICE_ALERT_SECONDS","DETECT_INTERNET","INTERNET_TARGET","INTERNET_INTERVAL","INTERNET_FAILURES"];
         var detectorText={en:['Automatic detectors','Disabled by default. ICMP checks only the configured endpoint; temperature is the highest readable thermal zone. DHCP leases are not a live device inventory.'],ru:['Автоматические детекторы','По умолчанию выключены. ICMP проверяет только заданный адрес; температура — максимум доступных термозон. DHCP не является списком активных устройств.'],zh:['自动检测器','默认关闭。ICMP 仅检测指定地址；温度为可读热区最高值；DHCP 租约不代表实时设备列表。']}[lang];
-        root.appendChild(section(detectorText[0],[text('p',detectorText[1])].concat(detectorKeys.map(function(k){return field(k,k.indexOf('DETECT_')===0?['0','1']:null);}))));
-        root.appendChild(section(t[8],keys.filter(function(k){return !fields[k];}).map(function(k){return field(k);})));
+        advanced.appendChild(section(detectorText[0],[text('p',detectorText[1])].concat(detectorKeys.map(function(k){return field(k,k.indexOf('DETECT_')===0?['0','1']:null);}))));
+        advanced.appendChild(section(t[8],keys.filter(function(k){return !fields[k];}).map(function(k){return field(k);})));
         var info=E('details',{},[text('summary',t[6])].concat(leds.map(function(d){return text('p',d.name+' · max='+d.max+' · '+d.triggers);})));
-        root.appendChild(info);
-        var suggest=match?button(help[1],function(){fields.BLUE_LED.value=match[1];fields.ORANGE_LED.value=match[2];requirements();return help[3];}):text('p',help[2]);
-        root.appendChild(section(help[0],[diag,suggest,button(t[15],function(){return get().then(checked).then(function(d){diag.textContent=d.diagnostics || '—';setStatus(d);return '';});})]));
-        root.appendChild(section(help[4],[compat]));
-        var pt=presetText[lang], ps=select(presetNames,'Heartbeat'), pj=E('textarea',{'class':'cbi-input-text','rows':6,'style':'width:100%','placeholder':pt[7],'aria-label':'Preset JSON'});
-        function formValues(){var out={};keys.forEach(function(k){out[k]=fields[k].value;});return out;}
+        advanced.appendChild(info);
+        var suggest=match?button(help[1],function(){fields.BLUE_LED.value=match[1];fields.ORANGE_LED.value=match[2];update();return help[3];}):text('p',help[2]);
+        hardwareBox.appendChild(suggest);advanced.appendChild(section(help[0],[diag,button(t[15],function(){return get().then(checked).then(function(d){diag.textContent=d.diagnostics || '—';setStatus(d);return '';});})]));
+        advanced.appendChild(section(help[4],[compat]));
+        var pt=presetText[lang], pj=E('textarea',{'class':'cbi-input-text','rows':6,'style':'width:100%','placeholder':pt[7],'aria-label':'Preset JSON'});inputs.push(pj);
         var loreBox=text('p',''), flavorBox=text('p','',{'style':'font-style:italic;opacity:.8'});
-        function updateLore(){var item=presetLore[lang].find(function(x){return x[0]===ps.value;});if(item){loreBox.textContent=item[1];flavorBox.textContent='“'+item[2]+'”';}}
-        ps.addEventListener('change',updateLore);updateLore();
-        function setPreset(patch){var next=presetMerge(formValues(),patch);Object.keys(patch).forEach(function(k){fields[k].value=next[k];});requirements();return pt[5];}
-        root.appendChild(section(pt[0],[text('p',pt[1]),ps,loreBox,flavorBox,button(pt[2],function(){return setPreset(builtinPresets[ps.value]);}),button(pt[3],function(){pj.value=presetMake(formValues());return '';}),button(pt[4],function(){return setPreset(presetParse(pj.value));}),pj]));
-        Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',requirements);});requirements();
-        var pc=select(colors,'blue'), pe=select(effects,'heartbeat');
-        root.appendChild(section(t[16],[text('p',t[17]),row(t[21],pc),row(t[22],pe),button(t[23],function(){return preview(pc.value,pe.value).then(checked).then(function(r){return r.message;});})]));
-        root.appendChild(section(t[9],[text('p',t[18]),button(t[9],function(){var values={};keys.forEach(function(k){values[k]=fields[k].value;});return save(JSON.stringify(values)).then(checked).then(function(r){return r.message;});}),status]));
+        var short={en:['Everyday heartbeat','White breathing','Dark in normal mode','Irregular pulses','Steady light','Network activity'],ru:['Сердцебиение','Белое дыхание','Темнота в норме','Неровные импульсы','Постоянный свет','Активность сети'],zh:['日常心跳','白色呼吸','正常时熄灭','不规则脉冲','常亮','网络活动']}[lang];
+        var colorText={en:['Blue','Orange','White','Off'],ru:['Синий','Оранжевый','Белый','Выключен'],zh:['蓝色','橙色','白色','关闭']}[lang];
+        var effectText={en:['Steady','Heartbeat','Breathing','Wave','Slow blink','Fast blink','Double flash','Triple flash','Pulse','Alternate','Custom','SOS','Timer','Network','Wi-Fi RX','Wi-Fi TX','Wi-Fi association','Wi-Fi radio','Wi-Fi throughput','CPU activity','Off'],ru:['Постоянный','Сердцебиение','Дыхание','Волна','Медленное мигание','Быстрое мигание','Двойная вспышка','Тройная вспышка','Импульс','Чередование','Свой эффект','SOS','Таймер','Сеть','Wi-Fi RX','Wi-Fi TX','Wi-Fi подключение','Wi-Fi радио','Wi-Fi трафик','CPU','Выключен'],zh:['常亮','心跳','呼吸','脉冲波','慢闪','快闪','双闪','三闪','短脉冲','交替','自定义','SOS','定时器','网络','Wi-Fi RX','Wi-Fi TX','Wi-Fi 关联','Wi-Fi 无线电','Wi-Fi 流量','CPU','关闭']}[lang];
+        function formValues(){var out={};keys.forEach(function(k){out[k]=fields[k].value;});return out;}
+        function pairValid(){var v=formValues();return v.BLUE_LED!==v.ORANGE_LED&&names.indexOf(v.BLUE_LED)>=0&&names.indexOf(v.ORANGE_LED)>=0;}
+        function dirty(){return keys.some(function(k){return fields[k].value!==saved[k];});}
+        function update(){
+            var v=formValues(),n=presetNames.find(function(p){return Object.keys(builtinPresets[p]).every(function(k){return v[k]===builtinPresets[p][k];});}),entry=presetLore[lang].find(function(x){return x[0]===n;});
+            dirtyState.textContent=dirty()?q[6]:q[7];chosen.textContent=n||q[19];loreBox.textContent=entry?entry[1]:'';flavorBox.textContent=entry?'“'+entry[2]+'”':'';
+            presetNames.forEach(function(p){tileButtons[p].setAttribute('aria-pressed',String(n===p));tileButtons[p].style.fontWeight=n===p?'bold':'normal';});
+            while(signalList.firstChild)signalList.removeChild(signalList.firstChild);
+            profiles.slice(0,3).forEach(function(p,i){var c=v[p+'_COLOR'],e=v[p+'_EFFECT'];signalList.appendChild(E('p',{},[E('span',{'aria-hidden':'true','style':'display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;border:1px solid #888;background:'+({blue:'#2595ff',orange:'#ff9438',white:'#ffffff',off:'#707884'}[c]||'#707884')}),text('strong',profileLabels[lang][i]+': '),text('span',(colorText[colors.indexOf(c)]||c)+' · '+(effectText[effects.indexOf(e)]||e))]));});
+            requirements();warning.textContent=!pairValid()?t[20]:compat.textContent.split('\n').filter(function(x){return x.indexOf('WARN')===0;}).map(function(x){return x.split(' · ')[0];}).join(', ');syncButtons();
+        }
+        function setPreset(patch){var next=presetMerge(formValues(),patch);Object.keys(patch).forEach(function(k){fields[k].value=next[k];});update();return pt[5];}
+        presetNames.forEach(function(n,i){var tile=button(n+' — '+short[i],function(){return setPreset(builtinPresets[n]);});tiles.appendChild(tile);tileButtons[n]=tile;});
+        styleBox.appendChild(section('1. '+q[0],[tiles,chosen,loreBox,flavorBox,text('h4',q[8]),signalList,text('p',{en:'VPN and testing signals are automatic only with ZMS. Stealth does not mute other events.',ru:'Тест и ошибка VPN срабатывают автоматически только с ZMS. Stealth не отключает другие события.',zh:'仅 ZMS 模式自动触发测试与 VPN 故障。Stealth 不会关闭其他事件。'}[lang])]));
+        function saveForm(restart){var snapshot=formValues();return save(JSON.stringify(snapshot)).then(checked).catch(function(e){throw new Error(q[13]+e.message);}).then(function(r){saved=snapshot;if(!restart)return r.message;return service('restart').then(checked).then(function(){return refresh().then(function(){return q[11];},function(e){return q[11]+' '+e.message;});},function(e){return refresh().catch(function(){}).then(function(){return q[12]+e.message;});});});}
+        applyBox.appendChild(section('3. '+q[2],[dirtyState,text('p',q[10]),button(q[4],function(){return saveForm(true);},pairValid,true),button(q[5],function(){return saveForm(false);},pairValid),button(q[9],function(){keys.forEach(function(k){fields[k].value=saved[k];});update();return q[7];},dirty),status]));
+        advanced.appendChild(section(q[21],[text('p',pt[1]),button(pt[3],function(){pj.value=presetMake(formValues());return '';}),button(pt[4],function(){return setPreset(presetParse(pj.value));}),pj]));
+        var pc=select(colors,'blue'), pe=select(effects,'heartbeat');inputs.push(pc,pe);
+        advanced.appendChild(section(t[16],[text('p',t[17]),row(t[21],pc),row(t[22],pe),button(t[23],function(){return preview(pc.value,pe.value).then(checked).then(function(r){return r.message;});},function(){return !running;})]));
+        Object.keys(fields).forEach(function(k){fields[k].addEventListener('change',update);fields[k].addEventListener('input',update);});update();
         return root;
     },
     handleSave: null,

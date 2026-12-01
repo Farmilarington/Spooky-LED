@@ -2,6 +2,8 @@
 
 ## Unreleased — appearance presets (0.7.0 development)
 
+- LuCI usability: simple style cards, signal meanings, hardware selection and explicit save/restart, with advanced options collapsed. Tested against mocked RPC in three languages; no controller or RPC changes.
+
 - Redesigned browser configurator as a three-screen setup wizard with explicit hardware selection, event preview, readable download summary and install guide. No controller or package changes.
 
 - Usability: preset cards with localized use cases and short fictional lore, standalone-first browser setup, expandable advanced controls and direct first-start guide links. No controller changes or version bump.
