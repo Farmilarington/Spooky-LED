@@ -1,0 +1,28 @@
+# Spooky Sync Engine — proposed design
+
+Status: experimental design, not implemented in the released controller. Hardware evidence: [Mi Router 4](hardware/mi-router-4.md).
+
+## Scope
+
+Keep existing kernel-trigger behavior for individual LEDs. Add an opt-in shared software scheduler for coordinated multi-channel timed effects, starting with white wave, breath, heartbeat and blinking on the existing two-channel controller. Third-channel support is a later milestone, not part of this initial change. Do not change the default backend, package version, or existing config schema until the prototype is tested.
+
+## Backend requirements
+
+- One worker owns all selected physical status LEDs while a timed effect is running. Stop and reap the old worker before handing ownership to a new effect; never run two schedulers against the same channels.
+- Set selected triggers to none before starting software writes. Leave unrelated radio and Ethernet LEDs alone. Do not claim atomic GPIO writes: sequential sysfs writes can still have short timing skew.
+- Validate channel names, distinct channels, maximum brightness, supported effect, all durations and the total sequence before making changes. Binary channels use 0/max only.
+- Probe a working subsecond delay helper before starting. On the tested Mi Router 4, /usr/libexec/sleep-coreutils worked; stock BusyBox sleep rejected fractions and usleep was absent. Prefer an explicit tested helper rather than assuming a BusyBox configuration. Do not install dependencies automatically. Abort on any failed delay/write; never fall back to a busy loop.
+- On TERM/INT, normal completion, or failure, stop writes and clear owned LEDs. Test signal handling during sleep; the maximum delay and stop latency must be bounded and measured. SIGKILL cannot run cleanup; the owner must clear channels after reaping an unexpectedly exited worker.
+- Keep network monitoring separate from animation scheduling. A timed effect must not block status polling. Avoid restarting the worker each poll when the effect is unchanged. Do not rely on an unvalidated PID file or kill an unrelated process.
+- Until ownership/lifecycle is integrated, use only a finite foreground prototype with bounded repeat counts and an explicit cleanup trap. Do not install a daemon or hook it into LuCI preview.
+
+## Acceptance checks
+
+1. Test normal completion, interruption, bad inputs, missing delay helper, failed write and failed delay using mock LED files.
+2. On Mi Router 4, compare existing white effects against the prototype: visual color consistency, repeated wave, 10-second baseline and active CPU samples, memory, stop latency and post-stop brightness.
+3. Repeat with the AX3000T, then verify service start/stop, effect switching, competing commands, reboot and restoration of standard LED settings.
+4. Only then integrate backend selection, diagnostics, optional dependencies, web/LuCI controls and packaging. Maintain existing behavior for users who do not enable the new backend.
+
+## Evidence so far
+
+Shared-loop visual tests worked on Mi Router 4. Two short aggregate CPU samples were 0.13% at idle and 0.73% during the wave; the +0.60 percentage-point difference is preliminary, not isolated worker accounting. Cancellation was confirmed conversationally, without raw readback or latency measurement. The current controller still uses independent kernel triggers.

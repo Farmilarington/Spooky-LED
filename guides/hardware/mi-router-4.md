@@ -74,6 +74,10 @@ A background test was launched for 30 repetitions of the shared 1.7-second wavef
 
 On the same Mi Router 4 / OpenWrt 25.12.6, the tester sampled aggregate `/proc/stat` counters over 10 seconds with both status LEDs off, then over 10 seconds while a finite shared-loop wave ran (100/200/200/200/400/600 ms, using `/usr/libexec/sleep-coreutils`). CPU busy excluding idle and iowait was 0.13% at baseline and 0.73% during the wave, a difference of +0.60 percentage points across the four logical CPUs. The worker passed `kill -0` after the active measurement and subsequently completed normally. These are two short system-wide samples, not isolated worker CPU accounting, repeated benchmarks, worst-case load or a RAM overhead measurement. No persistent service was installed.
 
-Next: test cancellation and cleanup, then assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
+## Cancellation experiment
+
+A finite worker was launched with a TERM/INT trap that writes zero to both brightness attributes. The tester was asked to send TERM, wait for the worker and check both brightness attributes for zero. The tester replied affirmatively; raw cancellation output, actual stop latency and exact readback were not supplied. Treat this as a user-reported pass, not an instrumented cancellation guarantee.
+
+Next: implement and test the isolated synchronization prototype following [the Sync Engine design](../SYNC-ENGINE.md). The existing controller and release version remain frozen. A missing or failed delay helper must not result in a tight loop. A missing or failed delay helper must not result in a tight loop.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
