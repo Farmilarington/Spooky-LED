@@ -93,3 +93,7 @@ The existing controller and release version remain frozen. Avoid treating the ra
 ## Finite manager handoff — PASS
 
 Revision `73efad3da4784a13818034c6e1f475243856528cc4ad6b1a3b529a16079e8fdd`: the tester reported that the five-stage Kernel/Sync handoff experiment worked correctly on Mi Router 4. Raw exit code, brightness readback, and separate interruption log were not submitted for this revision. Record the result as a user-reported hardware pass. The production controller remains unchanged.
+
+## Interactive manager — user-reported PASS
+
+Revision `a18557f4fd17962956c6a349324e20a451edc2fbdd4e56f379234fae8a886b87`: the tester confirmed that the interactive foreground manager worked well following the command-switching test instructions, including the requested repeated-effect check. This is a general user-reported hardware pass; no individual command output, PID comparison, measured stop latency, or independent timeout test was supplied. The production controller remains unchanged.
