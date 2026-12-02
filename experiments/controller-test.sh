@@ -9,6 +9,9 @@ CONF=${SPOOKY_CONF:-/etc/spooky-led.conf}
 LED_ROOT=${SPOOKY_LED_ROOT:-/sys/class/leds}
 B=$LED_ROOT/$BLUE_LED
 Y=$LED_ROOT/$ORANGE_LED
+RED_LED=${RED_LED:-}
+R=''
+[ -z "$RED_LED" ] || R=$LED_ROOT/$RED_LED
 EVENT_FILE=${SPOOKY_TEST_EVENT:-/tmp/spooky-controller-test.event}
 log() { logger -t spooky-controller-test "$*" || :; echo "$*" >&2 || :; return 0; }
 field() { printf '%s\n' "$1" | jsonfilter -e "$2" 2>/dev/null; }
@@ -78,27 +81,49 @@ effect_supported() {
     esac
     has_trigger "$led" none && has_trigger "$led" "$need"
 }
-pair_supported() {
-    local color="$1" eff="$2"
-    case "$color" in blue|orange|white|off) :;; *) return 1;; esac
-    case "$eff" in steady|heartbeat|breath|wave|slow|fast|double|triple|pulse|alternate|custom|morse|timer|netdev|wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt|activity|off) :;; *) return 1;; esac
-    # All effects reset both channels before applying.
-    has_trigger "$B" none && has_trigger "$Y" none || return 1
-    [ "$color" = off ] || [ "$eff" = off ] && return 0
-    if [ "$eff" = alternate ] || [ "$color" = white ]; then
-        effect_supported "$B" "$eff" yes && effect_supported "$Y" "$eff" yes
-    elif [ "$color" = blue ]; then
-        effect_supported "$B" "$eff" no
-    else
-        effect_supported "$Y" "$eff" no
+# Named binary masks in blue/yellow/red order; the third channel is opt-in.
+color_mask() {
+    case "$1" in
+        off) MASK=000; COUNT=0;;
+        blue) MASK=100; COUNT=1;;
+        orange) MASK=010; COUNT=1;;
+        white) MASK=110; COUNT=2;;
+        red) MASK=001; COUNT=1;;
+        pink) MASK=101; COUNT=2;;
+        fire) MASK=011; COUNT=2;;
+        rose) MASK=111; COUNT=3;;
+        *) return 1;;
+    esac
+    case "$MASK" in ??1) [ -n "$R" ] || return 1;; esac
+    # Preserve the legacy blue/orange alternate; no implied red alternation.
+    if [ "$2" = alternate ]; then
+        case "$1" in blue|orange|white|off) :;; *) return 1;; esac
     fi
+}
+pair_supported() {
+    local color="$1" eff="$2" both=no
+    color_mask "$color" "$eff" || return 1
+    case "$eff" in steady|heartbeat|breath|wave|slow|fast|double|triple|pulse|alternate|custom|morse|timer|netdev|wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt|activity|off) :;; *) return 1;; esac
+    has_trigger "$B" none && has_trigger "$Y" none || return 1
+    if [ -n "$R" ]; then has_trigger "$R" none || return 1; fi
+    if [ "$color" = off ] || [ "$eff" = off ]; then return 0; fi
+    if [ "$eff" = alternate ]; then
+        effect_supported "$B" "$eff" yes && effect_supported "$Y" "$eff" yes
+        return $?
+    fi
+    [ "$COUNT" -lt 2 ] || both=yes
+    case "$MASK" in 1??) effect_supported "$B" "$eff" "$both" || return 1;; esac
+    case "$MASK" in ?1?) effect_supported "$Y" "$eff" "$both" || return 1;; esac
+    case "$MASK" in ??1) effect_supported "$R" "$eff" "$both" || return 1;; esac
+    return 0
 }
 doctor() {
     local p c e bad=0
     printf 'Monitoring mode: %s\n' "${MONITOR_MODE:-zms}"
     printf 'Configured channels: %s / %s\n' "$BLUE_LED" "$ORANGE_LED"
+    if [ -n "$RED_LED" ]; then printf 'Optional red channel: %s\n' "$RED_LED"; fi
     if ! init_leds; then
-        printf '%s\n' 'FAIL: LED pair missing, invalid or identical.'
+        printf '%s\n' 'FAIL: configured LED channels missing, invalid or identical.'
         return 1
     fi
     printf 'Brightness limits: %s / %s\n' "$BM" "$YM"
@@ -130,11 +155,19 @@ init_leds() {
     channel_ok "$BLUE_LED" && channel_ok "$ORANGE_LED" || return 1
     BM=$(cat "$B/max_brightness") || return 1
     YM=$(cat "$Y/max_brightness") || return 1
-    [ "$B" != "$Y" ] && [ "$BM" -gt 0 ] && [ "$YM" -gt 0 ]
+    [ "$B" != "$Y" ] && [ "$BM" -gt 0 ] && [ "$YM" -gt 0 ] || return 1
+    RM=0
+    if [ -n "$R" ]; then
+        [ "$RED_LED" != "$BLUE_LED" ] && [ "$RED_LED" != "$ORANGE_LED" ] && channel_ok "$RED_LED" || return 1
+        RM=$(cat "$R/max_brightness") || return 1
+        [ "$RM" = 1 ] && [ "$BM" = 1 ] && [ "$YM" = 1 ] || return 1
+        has_trigger "$R" none || return 1
+    fi
+    return 0
 }
 # Mandatory startup checks, independent of optional triggers and ZMS readiness.
 startup_check() {
-    init_leds || { echo 'Invalid or missing LED pair.' >&2; return 1; }
+    init_leds || { echo 'Invalid or missing LED channels (optional red requires three distinct binary LEDs).' >&2; return 1; }
     has_trigger "$B" none && has_trigger "$Y" none || { echo 'Both LED channels must support the none trigger.' >&2; return 1; }
     bounded "$POLL_SECONDS" 1 3600 && bounded "$UNKNOWN_AFTER" 1 100 && bounded "$UBUS_TIMEOUT" 1 300 || {
         echo 'Invalid polling, timeout or retry setting.' >&2; return 1;
@@ -156,7 +189,7 @@ led_write() {
 reset_led() {
     led_write "$1/trigger" none && led_write "$1/brightness" 0
 }
-reset_both() { local rc=0; reset_led "$B" || rc=1; reset_led "$Y" || rc=1; return "$rc"; }
+reset_both() { local rc=0; reset_led "$B" || rc=1; reset_led "$Y" || rc=1; if [ -n "$R" ]; then reset_led "$R" || rc=1; fi; return "$rc"; }
 # Linux pattern: пары яркость/мс. Нулевая длительность создаёт резкий переход.
 # Встроенные триггеры работают независимо от задержек ubus.
 pattern_raw() {
@@ -222,9 +255,8 @@ effect_one() {
     esac
 }
 kernel_apply() {
-    local color="$1" eff="$2" sync=yes
-    case "$color" in blue|orange|white|off) :;; *) return 1;; esac
-    case "$eff" in steady|heartbeat|breath|wave|slow|fast|double|triple|pulse|alternate|custom|morse|timer|netdev|wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt|activity|off) :;; *) return 1;; esac
+    local color="$1" eff="$2" sync=no
+    pair_supported "$color" "$eff" || return 1
     reset_both || return 1
     if [ "$color" = off ] || [ "$eff" = off ]; then return 0; fi
     if [ "$eff" = alternate ]; then
@@ -232,17 +264,14 @@ kernel_apply() {
         steps "$Y" "$YM" 0 600 1 600
         return $?
     fi
-    case "$color" in
-        blue) effect_one "$B" "$BM" "$eff" no;;
-        orange) effect_one "$Y" "$YM" "$eff" no;;
-        white)
-            # Если хотя бы один канал бинарный, оба имитируют дыхание волной.
-            if [ "$eff" = breath ] && { [ "$BM" -eq 1 ] || [ "$YM" -eq 1 ]; }; then
-                sync=binary
-            fi
-            effect_one "$B" "$BM" "$eff" "$sync" && effect_one "$Y" "$YM" "$eff" "$sync";;
-        *) return 1;;
-    esac
+    [ "$COUNT" -lt 2 ] || sync=yes
+    if [ "$eff" = breath ] && [ "$COUNT" -gt 1 ] && { [ "$BM" = 1 ] || [ "$YM" = 1 ] || [ "$RM" = 1 ]; }; then
+        sync=binary
+    fi
+    case "$MASK" in 1??) effect_one "$B" "$BM" "$eff" "$sync" || return 1;; esac
+    case "$MASK" in ?1?) effect_one "$Y" "$YM" "$eff" "$sync" || return 1;; esac
+    case "$MASK" in ??1) effect_one "$R" "$RM" "$eff" "$sync" || return 1;; esac
+    return 0
 }
 
 # Experimental opt-in backend. This copy is never installed by install.sh.
@@ -288,7 +317,7 @@ sync_sequence() {
 }
 choose_backend() {
     CHOSEN=''
-    case "$1" in blue|orange|white|off) :;; *) return 1;; esac
+    color_mask "$1" "$2" || return 1
     if [ "$1" = off ] || [ "$2" = off ] || [ "$2" = steady ]; then
         pair_supported "$1" "$2" || return 1
         CHOSEN=kernel; return 0
@@ -298,7 +327,7 @@ choose_backend() {
         CHOSEN=kernel; return 0
     fi
     if sync_sequence "$2"; then
-        if [ "$ENGINE" = auto ] && [ "$1" != white ] && [ "$2" != alternate ] && pair_supported "$1" "$2"; then
+        if [ "$ENGINE" = auto ] && [ "$COUNT" -eq 1 ] && [ "$2" != alternate ] && pair_supported "$1" "$2"; then
             CHOSEN=kernel; return 0
         fi
         [ "$SOFT" = yes ] || return 1
@@ -315,16 +344,22 @@ worker_loop() {
     # Never inherit parent cleanup or remove its lock.
     trap - EXIT
     trap 'exit 1' TERM INT HUP
-    local color="$1" effect="$2" sequence="$3" v ms bv yv chunk duration
+    local color="$1" effect="$2" sequence="$3" v ms bv yv rv chunk duration
+    color_mask "$color" "$effect" || return 1
     while :; do
         set -- $sequence
         while [ "$#" -gt 0 ]; do
             [ ! -e "$LOCK/stop" ] || return 0
             kill -0 "$OWNER" 2>/dev/null || { log "Sync worker lost owner"; reset_both; return 1; }
-            v=$1; ms=$2; bv=0; yv=0
+            v=$1; ms=$2; bv=0; yv=0; rv=0
             if [ "$effect" = alternate ]; then bv=$v; yv=$((1-v))
-            else case "$color" in blue) bv=$v;; orange) yv=$v;; white) bv=$v; yv=$v;; esac; fi
+            else
+                case "$MASK" in 1??) bv=$v;; esac
+                case "$MASK" in ?1?) yv=$v;; esac
+                case "$MASK" in ??1) rv=$v;; esac
+            fi
             led_write "$B/brightness" "$bv" && led_write "$Y/brightness" "$yv" || return 1
+            if [ -n "$R" ]; then led_write "$R/brightness" "$rv" || return 1; fi
             # Bound the individual sleep so normal cooperative stop is responsive.
             while [ "$ms" -gt 0 ]; do
                 [ ! -e "$LOCK/stop" ] || return 0

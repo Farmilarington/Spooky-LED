@@ -87,3 +87,5 @@ jobs:
         run: |
           busybox ash -n experiments/palette-test.sh
           busybox ash tests/palette-candidate.test.sh
+      - name: Validate optional red channel in controller
+        run: busybox ash tests/controller-red.test.sh
