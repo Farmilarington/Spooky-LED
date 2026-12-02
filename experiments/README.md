@@ -7,3 +7,5 @@ Mock test: `sh tests/sync-prototype.test.sh`. Mi Router 4: all five finite modes
 AX3000T follow-up: Breath completed (exit 0 on ten-repeat run), both brightness values returned to zero, and original service restarted. Ten-second CPU samples: 0.76% idle / 1.41% active (+0.65 percentage points). See [hardware report](../guides/hardware/ax3000t-sync.md) for limitations.
 
 Existing AX3000T service stop and restoration: PASS (two inactive/running cycles in the terminal log, explicitly confirmed by the tester). Integrated Sync Engine service lifecycle remains pending.
+
+AX3000T Ctrl+C interruption: PASS, explicitly confirmed by the tester without raw terminal output. Exact stop latency and integrated daemon lifecycle remain pending.
