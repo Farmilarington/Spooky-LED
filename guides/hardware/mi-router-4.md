@@ -70,6 +70,10 @@ The installed BusyBox `sleep` rejected fractional seconds (`invalid number`), an
 
 A background test was launched for 30 repetitions of the shared 1.7-second waveform. Three subsequent BusyBox top snapshots reported aggregate CPU idle of 97%, 99%, and 99%, and load averages 0.00 / 0.00 / 0.02. Reported free memory was 51936, 51872, and 55156 KiB. The shell later reported the finite job Done. The baseline header is missing from the submitted output, and the animation process is not identifiable in the snapshots; therefore these figures are preliminary and cannot establish incremental CPU or RAM overhead. Raw process arguments and identifiers are intentionally omitted.
 
-Next: take matched idle and active 10-second aggregate /proc/stat measurements, confirm the worker is alive during the active sample, test cancellation/cleanup, and assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
+## Matched short CPU samples
+
+On the same Mi Router 4 / OpenWrt 25.12.6, the tester sampled aggregate `/proc/stat` counters over 10 seconds with both status LEDs off, then over 10 seconds while a finite shared-loop wave ran (100/200/200/200/400/600 ms, using `/usr/libexec/sleep-coreutils`). CPU busy excluding idle and iowait was 0.13% at baseline and 0.73% during the wave, a difference of +0.60 percentage points across the four logical CPUs. The worker passed `kill -0` after the active measurement and subsequently completed normally. These are two short system-wide samples, not isolated worker CPU accounting, repeated benchmarks, worst-case load or a RAM overhead measurement. No persistent service was installed.
+
+Next: test cancellation and cleanup, then assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
