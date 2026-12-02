@@ -35,7 +35,7 @@ if run 3 chase 11; then exit 1; fi
 mv "$SPOOKY_TEST_LED_ROOT/red:status" "$tmp/red"
 if run 3 palette 1; then exit 1; fi
 # Two-channel mode must work without any red directory.
-SPOOKY_TEST_SLEEP="$(command -v true)" run 2 chase 1
+SPOOKY_TEST_SLEEP=/bin/true run 2 chase 1
 mv "$tmp/red" "$SPOOKY_TEST_LED_ROOT/red:status"
 echo none > "$SPOOKY_TEST_LED_ROOT/red:status/trigger"
 mkdir "$SPOOKY_TEST_LOCK"
