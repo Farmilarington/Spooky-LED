@@ -62,6 +62,10 @@ Manual `show` tests: user reported heartbeat, triple, alternate, morse, custom a
 
 After disabling the controller's effects, both channels were driven directly by one shell loop: blue on, yellow on, sleep 1 s, blue off, yellow off, sleep 1 s, repeated five times. The user reported that the unwanted orange flashes disappeared. This supports a phase mismatch between independent kernel trigger animations as a likely cause. It does not demonstrate atomic switching or prove the cause instrumentally. Shorter wave timings, CPU overhead, cancellation and ownership of the LEDs still need testing before implementing a shared scheduler.
 
-Next: reproduce a finite binary wave using both channels in one loop, without a persistent background process or firmware changes.
+## Subsecond timing experiment
+
+The installed BusyBox `sleep` rejected fractional seconds (`invalid number`), and `usleep` was not present. The finite loop therefore initially completed without the intended delays; that run is not a successful animation test. After adding `coreutils-sleep` from the official package repository, the user confirmed the test using `/usr/libexec/sleep-coreutils` worked. The shared-loop sequence used 100/200/200/200/400/600 ms (on/off/on/off/on/off), repeated five times, with command failures short-circuiting the loop. This is a user-reported visual pass, not an instrumented timing or CPU measurement. No persistent Spooky LED service was installed.
+
+Next: measure idle and shared-loop CPU usage, test cancellation/cleanup, and assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
