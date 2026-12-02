@@ -12,6 +12,17 @@ for c in blue yellow; do
 done
 cp experiments/controller-test.conf "$SPOOKY_CONF"
 sed -i 's/^ENGINE=.*/ENGINE=auto/;s/^POLL_SECONDS=.*/POLL_SECONDS=1/;s/^SSH_COLOR=.*/SSH_COLOR=white/;s/^SSH_EFFECT=.*/SSH_EFFECT=wave/' "$SPOOKY_CONF"
+# Simulate the observed builtin printf failure for old LED write formats.
+# Other formatting (diagnostics, trigger parsing, duration conversion) is unchanged.
+cat >> "$SPOOKY_CONF" <<'EOF'
+printf() {
+    case "$1" in
+        'none\n'|'0\n'|'heartbeat\n'|'timer\n'|'pattern\n'|'1\n') return 1;;
+        '%s\n') case "$2" in 0|1) return 1;; esac;;
+    esac
+    command printf "$@"
+}
+EOF
 run() { busybox ash experiments/controller-test.sh "$@"; }
 grep -Fxq "$(printf 'OWNER=%s%s' '$' '$')" experiments/controller-test.sh || { echo 'Invalid owner assignment'; exit 1; }
 run check

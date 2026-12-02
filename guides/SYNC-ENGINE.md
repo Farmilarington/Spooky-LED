@@ -89,3 +89,7 @@ AX3000T bounded live ZMS trial was confirmed successful by the tester. Individua
 CI 46986720897 passed, including integrated controller and wrapper mock checks. Actual Mi Router 4 startup on wrapper revision 734fc13 failed: two attempts returned `not running`. Diagnosis pending; no hardware lifecycle pass claimed. The installed controller remains unchanged.
 
 Procd trace update: failure occurs in the initial LED reset, specifically both builtin printf trigger writes; no Sync worker was started. A dedicated write probe was added to compare builtin and external commands and process context. Do not treat this as a fixed bug until hardware results are available.
+
+### Procd write workaround
+
+Mi Router 4 comparison probe established builtin printf returns 1 for both LED trigger writes only under procd; echo and external BusyBox printf succeeded in both contexts. UID, effective capabilities, seccomp and sysfs mount mode matched. The experimental controller now routes every sysfs write through `led_write`, using echo for ordinary values and external BusyBox printf for literal-sensitive strings. Log output is best effort and event-file writes use echo for validated fields. Mock regression injects failure for former builtin LED printf formats. This is a compatibility workaround, not a confirmed internal root cause; CI and hardware retest are pending. No changes to production controller or packages.

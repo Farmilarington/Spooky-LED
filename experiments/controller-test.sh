@@ -10,7 +10,7 @@ LED_ROOT=${SPOOKY_LED_ROOT:-/sys/class/leds}
 B=$LED_ROOT/$BLUE_LED
 Y=$LED_ROOT/$ORANGE_LED
 EVENT_FILE=${SPOOKY_TEST_EVENT:-/tmp/spooky-controller-test.event}
-log() { logger -t spooky-controller-test "$*"; printf '%s\n' "$*" >&2; }
+log() { logger -t spooky-controller-test "$*" || :; echo "$*" >&2 || :; return 0; }
 field() { printf '%s\n' "$1" | jsonfilter -e "$2" 2>/dev/null; }
 call() { ubus -t "$UBUS_TIMEOUT" call zapret-manager "$1" 2>/dev/null; }
 # Read-only hardware discovery. Do not select radio, Ethernet or USB LEDs.
@@ -144,16 +144,25 @@ startup_check() {
     case "$REQUIRE_VPN" in 0|1) :;; *) echo 'Invalid REQUIRE_VPN.' >&2; return 1;; esac
 }
 
+# Mi Router 4: builtin printf returned 1 for sysfs writes under procd,
+# while builtin echo and external BusyBox printf returned 0.
+# Use echo for ordinary values; preserve arbitrary strings literally.
+led_write() {
+    case "$2" in
+        -*|*\\*|'') busybox printf '%s\n' "$2" > "$1";;
+        *) echo "$2" > "$1";;
+    esac
+}
 reset_led() {
-    printf 'none\n' > "$1/trigger" && printf '0\n' > "$1/brightness"
+    led_write "$1/trigger" none && led_write "$1/brightness" 0
 }
 reset_both() { local rc=0; reset_led "$B" || rc=1; reset_led "$Y" || rc=1; return "$rc"; }
 # Linux pattern: пары яркость/мс. Нулевая длительность создаёт резкий переход.
 # Встроенные триггеры работают независимо от задержек ubus.
 pattern_raw() {
-    printf 'pattern\n' > "$1/trigger" &&
-    printf '%s\n' -1 > "$1/repeat" &&
-    printf '%s\n' "$2" > "$1/pattern"
+    led_write "$1/trigger" pattern &&
+    led_write "$1/repeat" -1 &&
+    led_write "$1/pattern" "$2"
 }
 steps() {
     local led="$1" max="$2" p='' v d
@@ -170,20 +179,20 @@ steps() {
     pattern_raw "$led" "${p# }"
 }
 timer() {
-    printf 'timer\n' > "$1/trigger" &&
-    printf '%s\n' "$2" > "$1/delay_on" &&
-    printf '%s\n' "$3" > "$1/delay_off"
+    led_write "$1/trigger" timer &&
+    led_write "$1/delay_on" "$2" &&
+    led_write "$1/delay_off" "$3"
 }
 # Одна LED; белый режим вызывает эту функцию для обоих каналов.
 effect_one() {
     local led="$1" max="$2" eff="$3" sync="$4"
     case "$eff" in
-        steady) printf '%s\n' "$max" > "$led/brightness";;
+        steady) led_write "$led/brightness" "$max";;
         off) :;;
         heartbeat)
             if [ "$sync" = yes ]; then
                 steps "$led" "$max" 1 120 0 180 1 120 0 1100
-            else printf 'heartbeat\n' > "$led/trigger"; fi;;
+            else led_write "$led/trigger" heartbeat; fi;;
         breath)
             if [ "$sync" = binary ] || [ "$max" -eq 1 ]; then
                 steps "$led" "$max" $WAVE_STEPS
@@ -203,12 +212,12 @@ effect_one() {
                 1 360 0 120 1 360 0 120 1 360 0 360 \
                 1 120 0 120 1 120 0 120 1 120 0 840;;
         netdev)
-            printf 'netdev\n' > "$led/trigger" &&
-            printf '%s\n' "$NETDEV" > "$led/device_name" &&
-            printf '1\n' > "$led/link" && printf '1\n' > "$led/rx" && printf '1\n' > "$led/tx";;
+            led_write "$led/trigger" netdev &&
+            led_write "$led/device_name" "$NETDEV" &&
+            led_write "$led/link" 1 && led_write "$led/rx" 1 && led_write "$led/tx" 1;;
         wifi-rx|wifi-tx|wifi-assoc|wifi-radio|wifi-tpt)
-            printf '%s%s\n' "$WIFI_PHY" "${eff#wifi-}" > "$led/trigger";;
-        activity) printf 'activity\n' > "$led/trigger";;
+            led_write "$led/trigger" "$WIFI_PHY${eff#wifi-}";;
+        activity) led_write "$led/trigger" activity;;
         *) return 1;;
     esac
 }
@@ -315,7 +324,7 @@ worker_loop() {
             v=$1; ms=$2; bv=0; yv=0
             if [ "$effect" = alternate ]; then bv=$v; yv=$((1-v))
             else case "$color" in blue) bv=$v;; orange) yv=$v;; white) bv=$v; yv=$v;; esac; fi
-            printf '%s\n' "$bv" > "$B/brightness" && printf '%s\n' "$yv" > "$Y/brightness" || return 1
+            led_write "$B/brightness" "$bv" && led_write "$Y/brightness" "$yv" || return 1
             # Bound the individual sleep so normal cooperative stop is responsive.
             while [ "$ms" -gt 0 ]; do
                 [ ! -e "$LOCK/stop" ] || return 0
@@ -440,7 +449,7 @@ set_event() {
     # mktemp + rename; содержимое не исполняется.
     local tmp
     tmp=$(mktemp /tmp/spooky-led.event.XXXXXX) || return 1
-    printf '%s %s\n' "$name" "$((now+seconds))" > "$tmp" && mv -f "$tmp" "$EVENT_FILE" || { rm -f "$tmp"; return 1; }
+    echo "$name $((now+seconds))" > "$tmp" && mv -f "$tmp" "$EVENT_FILE" || { rm -f "$tmp"; return 1; }
 }
 active_event() {
     local name until now
