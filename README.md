@@ -14,7 +14,7 @@ Give your OpenWrt router a heartbeat: LED effects, optional ZMS / Zapret / Steer
 
 ## Start here
 
-[**Install Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=en)
+[**Install Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=en) · [Router compatibility / report a test](https://farmilarington.github.io/Spooky-LED/compatibility.html?lang=en)
 
 ### Choose your installation
 

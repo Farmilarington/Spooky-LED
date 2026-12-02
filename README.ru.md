@@ -14,7 +14,7 @@
 
 ## Начать отсюда
 
-[**Установить Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=ru)
+[**Установить Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=ru) · [Совместимость роутеров / отправить отчёт](https://farmilarington.github.io/Spooky-LED/compatibility.html?lang=ru)
 
 ### Выберите способ установки
 

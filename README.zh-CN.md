@@ -14,7 +14,7 @@ OpenWrt LED 控制器：灯光效果、可选 ZMS / Zapret / Steer 集成、本�
 
 ## 从这里开始
 
-[**安装 Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=zh)
+[**安装 Spooky LED →**](https://farmilarington.github.io/Spooky-LED/install.html?lang=zh) · [路由器兼容性 / 提交测试报告](https://farmilarington.github.io/Spooky-LED/compatibility.html?lang=zh)
 
 ### 选择安装方式
 

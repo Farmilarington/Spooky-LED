@@ -72,3 +72,5 @@ jobs:
         run: node tests/brand.test.js
       - name: Test download page and artifact expiry
         run: node tests/install-page.test.js
+      - name: Test compatibility report builder and evidence status
+        run: node tests/compatibility.test.js
