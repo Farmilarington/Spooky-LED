@@ -34,3 +34,12 @@ AX3000T follow-up: Breath ran without a reported error; a ten-repeat background 
 Existing AX3000T Spooky LED service stop/restoration: PASS, explicitly confirmed by the tester and supported by two inactive/running status cycles. This does not establish lifecycle support for a future integrated daemon.
 
 AX3000T prototype interruption via Ctrl+C: user-reported PASS; raw terminal log and precise stop latency not supplied. Both hardware targets now have user-confirmed interruption tests. This is not a test of the future integrated daemon.
+
+## Service stop/restoration summary
+
+| Target | Service stop | Service restoration | Evidence |
+|---|---|---|---|
+| Mi Router 4 | PASS | PASS | User clarification; no corresponding service log or version supplied |
+| AX3000T | PASS | PASS | Terminal log and user confirmation |
+
+These checks are not a claim that the future integrated Sync Engine service has been tested.

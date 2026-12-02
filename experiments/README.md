@@ -9,3 +9,5 @@ AX3000T follow-up: Breath completed (exit 0 on ten-repeat run), both brightness 
 Existing AX3000T service stop and restoration: PASS (two inactive/running cycles in the terminal log, explicitly confirmed by the tester). Integrated Sync Engine service lifecycle remains pending.
 
 AX3000T Ctrl+C interruption: PASS, explicitly confirmed by the tester without raw terminal output. Exact stop latency and integrated daemon lifecycle remain pending.
+
+Service stop and restoration: PASS on both hardware targets per tester clarification; AX3000T has accompanying terminal output, Mi Router 4 is user-reported. Integrated daemon tests remain pending.

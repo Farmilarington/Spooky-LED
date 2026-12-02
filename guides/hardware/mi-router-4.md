@@ -84,6 +84,8 @@ Prototype revision `b4d468894920d209b11cf82224569cdf7e4ec64e58d1f73f04c1bd8ed30d
 
 The prototype and its mock test were reproduced and executed in a local Linux shell: normal completion, invalid repeat counts, unsupported effect, failed delay and missing delay helper passed. A separate mock TERM and concurrent-instance lock test also passed. Mock files do not model hardware timing or the OpenWrt service lifecycle.
 
-Next: repeat the finite prototype on AX3000T after confirming exclusive LED ownership and a working delay helper. The existing controller and release version remain frozen.
+## Service stop and restoration — user-reported PASS
 
-Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
+Following the two-device test summary, the tester clarified that service stop and restoration were checked and should both be marked passed. Record the Mi Router 4 checks as user-reported PASS; the submitted Mi Router 4 logs do not identify the service version or show its stop/start commands. Earlier statements about the finite prototype not being installed as a service refer to that isolated experiment. Full installation, reboot and integrated Sync Engine daemon tests remain pending.
+
+The existing controller and release version remain frozen. Avoid treating the radio LED entries as extra front-panel channels.
