@@ -97,3 +97,7 @@ Revision `73efad3da4784a13818034c6e1f475243856528cc4ad6b1a3b529a16079e8fdd`: the
 ## Interactive manager — user-reported PASS
 
 Revision `a18557f4fd17962956c6a349324e20a451edc2fbdd4e56f379234fae8a886b87`: the tester confirmed that the interactive foreground manager worked well following the command-switching test instructions, including the requested repeated-effect check. This is a general user-reported hardware pass; no individual command output, PID comparison, measured stop latency, or independent timeout test was supplied. The production controller remains unchanged.
+
+## Capability-based Auto Engine — user-reported PASS
+
+Revision `a422d6db2c808901419e10f5a39552ddd21522067accdf07f3432942b9ec9c66`: the tester confirmed the requested Auto Engine console sequence worked as expected on Mi Router 4, including automatic and explicit backend selection, repeated commands and shutdown. Individual terminal output and timing measurements were not supplied. Missing-capability scenarios remain mock tests rather than physical module-removal tests. This is a pass of the isolated prototype, not the integrated controller.
