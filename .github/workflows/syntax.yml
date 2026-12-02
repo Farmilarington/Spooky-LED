@@ -79,3 +79,7 @@ jobs:
           busybox ash -n experiments/controller-test.sh
           busybox ash -n experiments/controller-test.conf
           busybox ash tests/controller-candidate.test.sh
+      - name: Validate experimental procd wrapper
+        run: |
+          busybox ash -n experiments/spooky-next-test
+          busybox ash tests/procd-candidate.test.sh

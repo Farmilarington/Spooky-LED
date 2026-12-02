@@ -1,0 +1,38 @@
+#!/bin/sh /etc/rc.common
+# Temporary standalone procd experiment; do not enable at boot.
+USE_PROCD=1
+BASE=/tmp/spooky-next
+LOCK=/tmp/spooky-sync-test.lock
+PRODUCTION=/etc/init.d/spooky-led
+start_service() {
+    local conf="$BASE/controller-procd.conf" script="$BASE/controller-test.sh"
+    [ -r "$conf" ] && [ -r "$script" ] || { echo 'Missing candidate files' >&2; return 1; }
+    if [ -x "$PRODUCTION" ] && "$PRODUCTION" running >/dev/null 2>&1; then
+        echo 'Stop the installed LED service first' >&2
+        return 1
+    fi
+    if [ -e "$LOCK" ] && ! service_running; then
+        echo 'Experiment lock occupied; do not delete it while a process may be alive' >&2
+        return 1
+    fi
+    grep -qx 'MONITOR_MODE=standalone' "$conf" &&
+    grep -qx 'ENGINE=auto' "$conf" &&
+    grep -qx 'POLL_SECONDS=2' "$conf" || { echo 'Expected standalone, auto, two-second polling' >&2; return 1; }
+    SPOOKY_CONF="$conf" /bin/sh "$script" check || return 1
+    procd_open_instance
+    procd_set_param command /bin/sh "$script" run
+    procd_set_param env "SPOOKY_CONF=$conf" "SPOOKY_TEST_LOCK=$LOCK" "SPOOKY_TEST_EVENT=$BASE/procd.event" SPOOKY_TEST_POLLS=120
+    procd_set_param term_timeout 10
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_close_instance
+}
+service_stopped() {
+    local n=0
+    while [ -e "$LOCK" ]; do
+        [ "$n" -lt 12 ] || { echo 'Lock still present: stop unconfirmed; investigate before restarting either LED service' >&2; return 1; }
+        sleep 1
+        n=$((n+1))
+    done
+    echo 'Experiment lock released'
+}
