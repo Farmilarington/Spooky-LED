@@ -78,6 +78,12 @@ On the same Mi Router 4 / OpenWrt 25.12.6, the tester sampled aggregate `/proc/s
 
 A finite worker was launched with a TERM/INT trap that writes zero to both brightness attributes. The tester was asked to send TERM, wait for the worker and check both brightness attributes for zero. The tester replied affirmatively; raw cancellation output, actual stop latency and exact readback were not supplied. Treat this as a user-reported pass, not an instrumented cancellation guarantee.
 
-Next: implement and test the isolated synchronization prototype following [the Sync Engine design](../SYNC-ENGINE.md). The existing controller and release version remain frozen. A missing or failed delay helper must not result in a tight loop. A missing or failed delay helper must not result in a tight loop.
+## Isolated Sync Engine prototype
+
+Prototype revision `b4d468894920d209b11cf82224569cdf7e4ec64e58d1f73f04c1bd8ed30d2fec`, `experiments/sync-test.sh`. The tester confirmed all five requested foreground modes (wave, breath, heartbeat, slow, fast) and the Ctrl+C cleanup/readback test worked as expected. This is a conversational hardware confirmation; raw brightness readback, precise stop latency and long-term stability were not supplied. The finite prototype was not installed as a service.
+
+The prototype and its mock test were reproduced and executed in a local Linux shell: normal completion, invalid repeat counts, unsupported effect, failed delay and missing delay helper passed. A separate mock TERM and concurrent-instance lock test also passed. Mock files do not model hardware timing or the OpenWrt service lifecycle.
+
+Next: repeat the finite prototype on AX3000T after confirming exclusive LED ownership and a working delay helper. The existing controller and release version remain frozen.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.

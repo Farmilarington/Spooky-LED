@@ -1,6 +1,6 @@
 # Spooky Sync Engine — proposed design
 
-Status: experimental design, not implemented in the released controller. Hardware evidence: [Mi Router 4](hardware/mi-router-4.md).
+Status: isolated finite prototype tested on Mi Router 4; not integrated into the released controller. Hardware evidence: [Mi Router 4](hardware/mi-router-4.md).
 
 ## Scope
 
@@ -26,3 +26,5 @@ Keep existing kernel-trigger behavior for individual LEDs. Add an opt-in shared 
 ## Evidence so far
 
 Shared-loop visual tests worked on Mi Router 4. Two short aggregate CPU samples were 0.13% at idle and 0.73% during the wave; the +0.60 percentage-point difference is preliminary, not isolated worker accounting. Cancellation was confirmed conversationally, without raw readback or latency measurement. The current controller still uses independent kernel triggers.
+
+The tester subsequently confirmed the five finite prototype modes and Ctrl+C cleanup worked as expected on Mi Router 4. Local mock checks passed for normal completion, invalid inputs, missing/failed delay, TERM cleanup and concurrent-instance rejection. Next: AX3000T physical validation. Exact hardware stop latency and full daemon lifecycle remain unverified.
