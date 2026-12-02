@@ -43,3 +43,7 @@ AX3000T prototype interruption via Ctrl+C: user-reported PASS; raw terminal log 
 | AX3000T | PASS | PASS | Terminal log and user confirmation |
 
 These checks are not a claim that the future integrated Sync Engine service has been tested.
+
+## Finite manager handoff experiment
+
+`experiments/manager-test.sh` runs a fixed five-stage sequence: kernel blue heartbeat, shared white wave, kernel orange fast timer, shared white heartbeat, off. The parent starts and reaps a direct background worker before changing triggers. It shares the finite prototype lock; it is not safe to run alongside the installed controller or unrelated LED managers. Local mock tests passed under Linux sh and BusyBox ash for handoff, TERM cleanup, lock rejection, missing timer and parent/worker delay failures. The tests use mock files and accelerated sleeps, not real GPIO or precise timing. The experiment is not a permanent daemon, auto-selector or production integration. Physical testing is pending. SIGKILL cannot guarantee cleanup; reset LEDs manually only after checking no experiment is running. Existing controller, configuration and packaging remain unchanged.

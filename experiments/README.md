@@ -11,3 +11,9 @@ Existing AX3000T service stop and restoration: PASS (two inactive/running cycles
 AX3000T Ctrl+C interruption: PASS, explicitly confirmed by the tester without raw terminal output. Exact stop latency and integrated daemon lifecycle remain pending.
 
 Service stop and restoration: PASS on both hardware targets per tester clarification; AX3000T has accompanying terminal output, Mi Router 4 is user-reported. Integrated daemon tests remain pending.
+
+## Finite manager handoff experiment
+
+`experiments/manager-test.sh` runs a fixed five-stage sequence: kernel blue heartbeat, shared white wave, kernel orange fast timer, shared white heartbeat, off. The parent starts and reaps a direct background worker before changing triggers. It shares the finite prototype lock; it is not safe to run alongside the installed controller or unrelated LED managers. Local mock tests passed under Linux sh and BusyBox ash for handoff, TERM cleanup, lock rejection, missing timer and parent/worker delay failures. The tests use mock files and accelerated sleeps, not real GPIO or precise timing. The experiment is not a permanent daemon, auto-selector or production integration. Physical testing is pending. SIGKILL cannot guarantee cleanup; reset LEDs manually only after checking no experiment is running. Existing controller, configuration and packaging remain unchanged.
+
+Run `sh manager-test.sh` on the spare Mi Router 4 only after stopping any existing LED controller. Expected five stages and PASS, exit 0, both brightness values 0, then restore the previous service if applicable. Runtime about 15 seconds plus worker shutdown delays. Test Ctrl+C during a white stage separately. Local mock test: `sh tests/manager-test.test.sh`.
