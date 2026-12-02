@@ -66,6 +66,10 @@ After disabling the controller's effects, both channels were driven directly by 
 
 The installed BusyBox `sleep` rejected fractional seconds (`invalid number`), and `usleep` was not present. The finite loop therefore initially completed without the intended delays; that run is not a successful animation test. After adding `coreutils-sleep` from the official package repository, the user confirmed the test using `/usr/libexec/sleep-coreutils` worked. The shared-loop sequence used 100/200/200/200/400/600 ms (on/off/on/off/on/off), repeated five times, with command failures short-circuiting the loop. This is a user-reported visual pass, not an instrumented timing or CPU measurement. No persistent Spooky LED service was installed.
 
-Next: measure idle and shared-loop CPU usage, test cancellation/cleanup, and assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
+## Preliminary performance observation
+
+A background test was launched for 30 repetitions of the shared 1.7-second waveform. Three subsequent BusyBox top snapshots reported aggregate CPU idle of 97%, 99%, and 99%, and load averages 0.00 / 0.00 / 0.02. Reported free memory was 51936, 51872, and 55156 KiB. The shell later reported the finite job Done. The baseline header is missing from the submitted output, and the animation process is not identifiable in the snapshots; therefore these figures are preliminary and cannot establish incremental CPU or RAM overhead. Raw process arguments and identifiers are intentionally omitted.
+
+Next: take matched idle and active 10-second aggregate /proc/stat measurements, confirm the worker is alive during the active sample, test cancellation/cleanup, and assess optional timing dependencies before changing the controller. A missing or failed delay helper must not result in a tight loop.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
