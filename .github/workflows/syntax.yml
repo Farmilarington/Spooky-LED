@@ -83,3 +83,7 @@ jobs:
         run: |
           busybox ash -n experiments/spooky-next-test
           busybox ash tests/procd-candidate.test.sh
+      - name: Validate experimental multi-channel palette
+        run: |
+          busybox ash -n experiments/palette-test.sh
+          busybox ash tests/palette-candidate.test.sh
