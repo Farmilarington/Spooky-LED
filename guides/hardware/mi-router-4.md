@@ -45,9 +45,10 @@ The yellow-named channel appears orange, as on the AX3000T. Blue + red was repor
 ## Test status
 
 - Physical LED inventory and manual combinations: observed.
-- Individual timer/heartbeat/netdev operation: not tested yet.
+- Physical `heartbeat` and `timer` on `blue:status`: passed by visual observation (timer configured with 200 ms on and 200 ms off). Actual timing was not instrumentally measured. The test ended with trigger `none` and brightness 0.
+- `netdev`, Wi-Fi triggers and timer/heartbeat on other channels: not tested yet.
 - Spooky LED 0.7.0 installation, first start, LuCI, reboot, removal, ZMS, detectors: not tested.
 - Third channel support is not implemented in the current two-channel controller.
 - No changes to firmware or installed packages were needed for this color test.
 
-Next: validate basic triggers, then test a compatible pattern module only if the matching kernel package is available, or record the need for a fallback. Avoid treating the radio LED entries as extra front-panel channels.
+Next: check whether a compatible pattern module is available for the exact running kernel, then test it separately if appropriate, or record the need for a fallback. Avoid treating the radio LED entries as extra front-panel channels.
