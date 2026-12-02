@@ -89,3 +89,7 @@ The prototype and its mock test were reproduced and executed in a local Linux sh
 Following the two-device test summary, the tester clarified that service stop and restoration were checked and should both be marked passed. Record the Mi Router 4 checks as user-reported PASS; the submitted Mi Router 4 logs do not identify the service version or show its stop/start commands. Earlier statements about the finite prototype not being installed as a service refer to that isolated experiment. Full installation, reboot and integrated Sync Engine daemon tests remain pending.
 
 The existing controller and release version remain frozen. Avoid treating the radio LED entries as extra front-panel channels.
+
+## Finite manager handoff — PASS
+
+Revision `73efad3da4784a13818034c6e1f475243856528cc4ad6b1a3b529a16079e8fdd`: the tester reported that the five-stage Kernel/Sync handoff experiment worked correctly on Mi Router 4. Raw exit code, brightness readback, and separate interruption log were not submitted for this revision. Record the result as a user-reported hardware pass. The production controller remains unchanged.
