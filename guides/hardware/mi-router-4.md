@@ -52,4 +52,10 @@ The yellow-named channel appears orange, as on the AX3000T. Blue + red was repor
 - Third channel support is not implemented in the current two-channel controller.
 - No changes to firmware or installed packages were needed for the initial color test; the subsequent pattern test required the additional kernel module.
 
-Next: test the actual controller with a temporary standalone configuration before installing or enabling the service. Avoid treating the radio LED entries as extra front-panel channels.
+## Temporary controller test
+
+Source revision `11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819`, downloaded to `/tmp/spooky-test`, standalone mode, blue/yellow channels. Shell syntax checks passed; `doctor` reported all 12 configured profiles OK. This checks trigger availability, not color accuracy.
+
+Manual `show` tests: user reported heartbeat, triple, alternate, morse, custom and off worked satisfactorily; white breath and white wave showed unwanted orange. No package or service installed during these tests. The controller starts the two kernel patterns sequentially, so phase mismatch is a plausible explanation; not yet confirmed. Both binary channels are required simultaneously to produce white. White steady and per-channel timing diagnostics are next.
+
+Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
