@@ -45,3 +45,7 @@ Mi Router 4: tester reported success for the standalone normal → simulated upd
 ### AX3000T integrated standalone gate — PASS
 
 Terminal log confirms all 12 diagnostic profiles OK, automatic Kernel → Sync → Kernel → normal event switching, TERM/wait completion, both LED brightness values zero and original service restored to running. See [AX3000T hardware report](../guides/hardware/ax3000t-sync.md). Both physical targets have now passed the isolated integrated standalone sequence (Mi Router 4 user-reported, AX3000T log-supported). Live ZMS monitoring, production procd lifecycle, long-running supervision and exact stop latency remain pending. Next test uses the separate candidate configuration in zms mode without altering Zapret Manager, VPN or installed controller settings.
+
+### Live ZMS hardware gate — user-reported PASS
+
+AX3000T bounded live ZMS trial was confirmed successful by the tester. Individual state/transition logs were not supplied; actual TESTING/ERROR/UNKNOWN transitions remain unverified. Next gate: isolated procd supervision experiment on the spare Mi Router 4, with distinct configuration, bounded runtime, explicit start/stop and no automatic replacement of the production service. Keep 0.7.0 unchanged until lifecycle and regression checks pass.

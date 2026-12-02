@@ -52,3 +52,7 @@ mode=normal
 ```
 
 TERM followed by wait returned to the shell with a Done job notification; both brightness attributes read 0. The installed service was restarted and status returned running. No explicit exit code, separate visual report, stop latency, or independent worker process inventory was supplied. This is a log-supported pass of standalone event handoff and cleanup on AX3000T, not an actual update/outage or live ZMS integration test. The installed controller was not replaced.
+
+## Live ZMS monitoring — user-reported PASS
+
+The tester confirmed that the bounded five-poll live ZMS trial on AX3000T worked, using the existing integrated controller candidate revision `482a3018d5631b9fd91e8420aa9fca13e15bcdabf9a01ec501fcbb7bf4ec0905` with a separate configuration in zms mode. Record a general user-reported pass of the requested diagnostic, live monitoring, shutdown and restoration sequence. No raw state output or logs were supplied for this trial, so specific observed ZMS states, transitions, poll duration and exit code cannot be independently established. In particular, do not claim that actual TESTING, ERROR or UNKNOWN transitions occurred. No intentional VPN or Zapret changes were requested. Installed service replacement and procd supervision are not tested by this experiment.
