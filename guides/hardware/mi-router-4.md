@@ -101,3 +101,7 @@ Revision `a18557f4fd17962956c6a349324e20a451edc2fbdd4e56f379234fae8a886b87`: the
 ## Capability-based Auto Engine — user-reported PASS
 
 Revision `a422d6db2c808901419e10f5a39552ddd21522067accdf07f3432942b9ec9c66`: the tester confirmed the requested Auto Engine console sequence worked as expected on Mi Router 4, including automatic and explicit backend selection, repeated commands and shutdown. Individual terminal output and timing measurements were not supplied. Missing-capability scenarios remain mock tests rather than physical module-removal tests. This is a pass of the isolated prototype, not the integrated controller.
+
+## Integrated controller candidate — diagnostic pass
+
+The tester confirmed the isolated candidate's syntax/check/doctor preparation on Mi Router 4 (revision `e303fef3c43a2376b724249ec30cc29df8124623aebab02aa4c2650a6c305c74`). Individual diagnostic output was not supplied. The first CI run passed the existing regression suite but failed the new worker test; the published owner assignment had lost one dollar sign, so the worker could not check its parent PID. Corrected the assignment and added a regression assertion. Integrated event switching and worker lifecycle on physical hardware remain pending.

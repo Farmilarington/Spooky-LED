@@ -241,7 +241,7 @@ ENGINE=${ENGINE:-kernel}
 DELAY=${SPOOKY_TEST_SLEEP:-/usr/libexec/sleep-coreutils}
 LOCK=${SPOOKY_TEST_LOCK:-/tmp/spooky-sync-test.lock}
 POLLS=${SPOOKY_TEST_POLLS:-60}
-OWNER=$
+OWNER=$$
 WORKER=''; OWNED=0; STOP_REQUEST=0; SOFT=no
 engine_prepare() {
     case "$ENGINE" in kernel|auto|sync) :;; *) echo 'Invalid ENGINE' >&2; return 1;; esac
@@ -311,7 +311,7 @@ worker_loop() {
         set -- $sequence
         while [ "$#" -gt 0 ]; do
             [ ! -e "$LOCK/stop" ] || return 0
-            kill -0 "$OWNER" 2>/dev/null || { reset_both; return 1; }
+            kill -0 "$OWNER" 2>/dev/null || { log "Sync worker lost owner"; reset_both; return 1; }
             v=$1; ms=$2; bv=0; yv=0
             if [ "$effect" = alternate ]; then bv=$v; yv=$((1-v))
             else case "$color" in blue) bv=$v;; orange) yv=$v;; white) bv=$v; yv=$v;; esac; fi
