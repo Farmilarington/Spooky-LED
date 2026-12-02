@@ -67,3 +67,7 @@ Prepare an opt-in backend setting while retaining the existing kernel behavior b
 ### Integrated candidate CI gate
 
 GitHub Actions run [46981090037](https://github.com/Farmilarington/Spooky-LED/actions/runs/46981090037), revision `c7a9dd39d260c2d0dbbead5f20aae8ebc270ae31d7877e2c6dbbed778dc87748`, completed successfully. All existing regression steps and the new integrated candidate test passed. The candidate test covers monitor/event switching, a second owner rejection, worker shutdown, post-stop brightness and missing-delay behavior on mock files. The controller source is unchanged from `482a3018d5631b9fd91e8420aa9fca13e15bcdabf9a01ec501fcbb7bf4ec0905`. Next hardware gate: standalone normal → update (white slow) → internet (orange fast) → normal, then TERM and brightness readback. This is not a real ZMS outage or update, and the installed service remains unchanged.
+
+### Integrated runtime hardware gate — PASS
+
+Mi Router 4: tester reported success for the standalone normal → simulated update → simulated internet → normal sequence and requested shutdown check. No individual terminal logs or timing measurements were provided. See [Mi Router 4 hardware report](hardware/mi-router-4.md). Next physical gate: repeat the bounded candidate on AX3000T, first with standalone events, then separately with real ZMS monitoring if available; keep installed controller/configuration unchanged. Production supervision and installation tests remain pending.
