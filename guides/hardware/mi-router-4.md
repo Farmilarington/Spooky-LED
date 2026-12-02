@@ -1,0 +1,53 @@
+# Xiaomi Mi Router 4 — hardware observations
+
+Community hands-on development test, reported 2026-12-02. Subjective visible colors, not instrumented measurements. This is **not** a package installation or full compatibility test.
+
+## Device and software
+
+| Field | Observed value |
+|---|---|
+| Model | Xiaomi Mi Router 4 |
+| Board | `xiaomi,mi-router-4` |
+| SoC | MediaTek MT7621 ver:1 eco:3 |
+| Hardware revision | Not recorded |
+| Target | ramips/mt7621 |
+| Firmware | OpenWrt 25.12.6, r33311-981c978eff |
+| Kernel | 6.12.112 |
+| Package manager | apk |
+| Reported memory total | 118736 KiB (115.95 MiB) |
+| Reported available memory | 49084 KiB |
+| Available overlay | 91.9 MiB |
+
+## LED inventory
+
+- `blue:status`, `yellow:status`, `red:status`: max_brightness=1, initial trigger [none].
+- `mt76-phy0`, `mt76-phy1`: max_brightness=255; radio-associated, not selected for physical status tests.
+- All three status LEDs list none, timer, heartbeat, default-on, netdev, Ethernet port link/speed and phy0/phy1 rx, tx, assoc, radio, tpt triggers.
+- **pattern is absent** from the observed trigger lists. Effects requiring it remain unverified/unavailable on this configuration until a compatible module or fallback is tested.
+
+## Manual color combinations
+
+Order: blue / yellow / red. Sequential brightness writes (0 or 1) while trigger=none. The test ended with all three channels off. Colors are subjective descriptions, not RGB measurements.
+
+| B/Y/R | Reported appearance |
+|---|---|
+| 000 | Off |
+| 100 | Blue |
+| 010 | Orange |
+| 001 | Bright red |
+| 110 | Bright white |
+| 101 | Pinkish white |
+| 011 | Bright orange-red |
+| 111 | Pinkish white, slightly dimmer |
+
+The yellow-named channel appears orange, as on the AX3000T. Blue + red was reported visually similar to the all-on state, so seven distinct lit colors are **not** established. The slightly dimmer all-on appearance is an observation, not proof of an electrical cause.
+
+## Test status
+
+- Physical LED inventory and manual combinations: observed.
+- Individual timer/heartbeat/netdev operation: not tested yet.
+- Spooky LED 0.7.0 installation, first start, LuCI, reboot, removal, ZMS, detectors: not tested.
+- Third channel support is not implemented in the current two-channel controller.
+- No changes to firmware or installed packages were needed for this color test.
+
+Next: validate basic triggers, then test a compatible pattern module only if the matching kernel package is available, or record the need for a fallback. Avoid treating the radio LED entries as extra front-panel channels.

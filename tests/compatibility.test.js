@@ -3,10 +3,11 @@ const html=fs.readFileSync('docs/compatibility.html','utf8'),js=html.split('<scr
 new Function(js);
 const c=new Function(js.split('// UI')[0]+'\nreturn {devices,words,filterDevices,buildReport,selectLanguage,commands};')();
 assert.equal(c.devices.filter(d=>d.state==='verified').length,0);
-assert.equal(c.devices.filter(d=>d.state==='observed').length,1);
+assert.equal(c.devices.filter(d=>d.state==='observed').length,2);
 assert.ok(c.devices.filter(d=>d.state==='untested').every(d=>!d.channels.length));
 assert.equal(c.filterDevices('ax3000t')[0].model,'Xiaomi AX3000T');
 assert.equal(c.filterDevices('nonexistent').length,0);
+const mi4=c.devices.find(d=>d.model==='Xiaomi Mi Router 4');assert.equal(mi4.state,'observed');assert.equal(mi4.channels.length,3);assert.equal(mi4.observations.length,8);assert.equal(new Set(mi4.observations.map(o=>o[0])).size,8);assert.ok(fs.existsSync(mi4.report));
 assert.equal(c.selectLanguage('__proto__'),'en');
 const empty={model:'',firmware:'',checks:[],method:'0'};
 assert.equal(c.buildReport(empty).url,null);
