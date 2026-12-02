@@ -56,6 +56,12 @@ The yellow-named channel appears orange, as on the AX3000T. Blue + red was repor
 
 Source revision `11c76bfb4a090d81d610286840a0b3b0c33d8718b3a57f478f42df16b2a9b819`, downloaded to `/tmp/spooky-test`, standalone mode, blue/yellow channels. Shell syntax checks passed; `doctor` reported all 12 configured profiles OK. This checks trigger availability, not color accuracy.
 
-Manual `show` tests: user reported heartbeat, triple, alternate, morse, custom and off worked satisfactorily; white breath and white wave showed unwanted orange. No package or service installed during these tests. The controller starts the two kernel patterns sequentially, so phase mismatch is a plausible explanation; not yet confirmed. Both binary channels are required simultaneously to produce white. White steady and per-channel timing diagnostics are next.
+Manual `show` tests: user reported heartbeat, triple, alternate, morse, custom and off worked satisfactorily; white breath and white wave showed unwanted orange. No package or service installed during these tests. The controller starts the two kernel patterns sequentially, so phase mismatch is a plausible explanation; not yet confirmed. Both binary channels are required simultaneously to produce white. Follow-up: white slow showed orange near the end of the on interval; white heartbeat showed orange between pulses. White steady was requested but no explicit result was reported.
+
+## Shared-loop control experiment
+
+After disabling the controller's effects, both channels were driven directly by one shell loop: blue on, yellow on, sleep 1 s, blue off, yellow off, sleep 1 s, repeated five times. The user reported that the unwanted orange flashes disappeared. This supports a phase mismatch between independent kernel trigger animations as a likely cause. It does not demonstrate atomic switching or prove the cause instrumentally. Shorter wave timings, CPU overhead, cancellation and ownership of the LEDs still need testing before implementing a shared scheduler.
+
+Next: reproduce a finite binary wave using both channels in one loop, without a persistent background process or firmware changes.
 
 Installation and automatic service tests remain pending. Avoid treating the radio LED entries as extra front-panel channels.
