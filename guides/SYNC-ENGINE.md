@@ -87,3 +87,5 @@ AX3000T bounded live ZMS trial was confirmed successful by the tester. Individua
 ### procd trial result
 
 CI 46986720897 passed, including integrated controller and wrapper mock checks. Actual Mi Router 4 startup on wrapper revision 734fc13 failed: two attempts returned `not running`. Diagnosis pending; no hardware lifecycle pass claimed. The installed controller remains unchanged.
+
+Procd trace update: failure occurs in the initial LED reset, specifically both builtin printf trigger writes; no Sync worker was started. A dedicated write probe was added to compare builtin and external commands and process context. Do not treat this as a fixed bug until hardware results are available.
