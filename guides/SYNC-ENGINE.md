@@ -1,6 +1,6 @@
 # Spooky Sync Engine — proposed design
 
-Status: isolated finite prototype tested on Mi Router 4; not integrated into the released controller. Hardware evidence: [Mi Router 4](hardware/mi-router-4.md).
+Status: isolated finite prototype visually tested on Mi Router 4 and AX3000T; not integrated into the released controller. Hardware evidence: [Mi Router 4](hardware/mi-router-4.md).
 
 ## Scope
 
@@ -27,4 +27,4 @@ Keep existing kernel-trigger behavior for individual LEDs. Add an opt-in shared 
 
 Shared-loop visual tests worked on Mi Router 4. Two short aggregate CPU samples were 0.13% at idle and 0.73% during the wave; the +0.60 percentage-point difference is preliminary, not isolated worker accounting. Cancellation was confirmed conversationally, without raw readback or latency measurement. The current controller still uses independent kernel triggers.
 
-The tester subsequently confirmed the five finite prototype modes and Ctrl+C cleanup worked as expected on Mi Router 4. Local mock checks passed for normal completion, invalid inputs, missing/failed delay, TERM cleanup and concurrent-instance rejection. AX3000T subsequently completed the four foreground commands without reported errors, and the original service returned to running. See [AX3000T experiment](hardware/ax3000t-sync.md). Visual color consistency on AX3000T still needs the tester's confirmation. Exact hardware stop latency and full daemon lifecycle remain unverified.
+The tester subsequently confirmed the five finite prototype modes and Ctrl+C cleanup worked as expected on Mi Router 4. Local mock checks passed for normal completion, invalid inputs, missing/failed delay, TERM cleanup and concurrent-instance rejection. AX3000T subsequently completed the four foreground commands without reported errors, and the original service returned to running. See [AX3000T experiment](hardware/ax3000t-sync.md). The tester subsequently confirmed the four effects displayed correctly on AX3000T. The next development gate is explicit worker termination, reap and effect handoff on the spare Mi Router 4 before experimenting with the installed controller. Exact hardware stop latency and full daemon lifecycle remain unverified.

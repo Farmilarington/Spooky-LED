@@ -20,7 +20,7 @@ Tested isolated prototype revision `b4d468894920d209b11cf82224569cdf7e4ec64e58d1
 - The explicit GNU sleep executable accepted a 0.1-second delay without a reported error.
 - Downloaded the prototype (2063 bytes) into /tmp.
 - Stopped the existing service and confirmed inactive.
-- Ran wave (5 repetitions), heartbeat (5), slow (5), fast (10). All commands returned to the prompt with no reported errors. Exit codes, elapsed time and visual color results were not provided.
+- Ran wave (5 repetitions), heartbeat (5), slow (5), fast (10). All commands returned to the prompt with no reported errors. The tester subsequently confirmed that the displayed effects looked correct on AX3000T, in response to a specific question about unintended orange/blue flashes. Numeric exit codes and elapsed time were not provided.
 - Restarted existing Spooky LED service and confirmed running.
 
-This demonstrates a successful command-level smoke test on a second target. Visual synchronization, Ctrl+C cleanup, CPU overhead, and actual restored LED appearance on this target remain unconfirmed. No changes to the installed controller, its configuration, or autostart were requested or shown. The prototype was not installed as a service.
+This demonstrates a successful foreground prototype test on a second target, including user-reported visual synchronization for the four tested modes. Ctrl+C cleanup, CPU overhead, precise timing and actual restored LED appearance after service restart on this target remain unconfirmed. No changes to the installed controller, its configuration, or autostart were requested or shown. The prototype was not installed as a service.
