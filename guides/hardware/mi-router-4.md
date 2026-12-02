@@ -23,7 +23,7 @@ Community hands-on development test, reported 2026-12-02. Subjective visible col
 - `blue:status`, `yellow:status`, `red:status`: max_brightness=1, initial trigger [none].
 - `mt76-phy0`, `mt76-phy1`: max_brightness=255; radio-associated, not selected for physical status tests.
 - All three status LEDs list none, timer, heartbeat, default-on, netdev, Ethernet port link/speed and phy0/phy1 rx, tx, assoc, radio, tpt triggers.
-- **pattern is absent** from the observed trigger lists. Effects requiring it remain unverified/unavailable on this configuration until a compatible module or fallback is tested.
+- **pattern was absent on the initial firmware configuration.** After installing the matching `kmod-ledtrig-pattern-6.12.112-r1` from the official repository, the user confirmed the manual pattern test worked on `blue:status`.
 
 ## Manual color combinations
 
@@ -46,9 +46,10 @@ The yellow-named channel appears orange, as on the AX3000T. Blue + red was repor
 
 - Physical LED inventory and manual combinations: observed.
 - Physical `heartbeat` and `timer` on `blue:status`: passed by visual observation (timer configured with 200 ms on and 200 ms off). Actual timing was not instrumentally measured. The test ended with trigger `none` and brightness 0.
+- Physical `pattern` on `blue:status`: user confirmed successful visual test after module installation; test sequence `1 150 0 150 1 150 0 1000`. Exact timing and other channels not measured. Initial APK HTTPS failures resolved before installation; cause unknown. Repository refresh and matching module availability were observed in terminal output; installation success reported by user.
 - `netdev`, Wi-Fi triggers and timer/heartbeat on other channels: not tested yet.
 - Spooky LED 0.7.0 installation, first start, LuCI, reboot, removal, ZMS, detectors: not tested.
 - Third channel support is not implemented in the current two-channel controller.
-- No changes to firmware or installed packages were needed for this color test.
+- No changes to firmware or installed packages were needed for the initial color test; the subsequent pattern test required the additional kernel module.
 
-Next: check whether a compatible pattern module is available for the exact running kernel, then test it separately if appropriate, or record the need for a fallback. Avoid treating the radio LED entries as extra front-panel channels.
+Next: test the actual controller with a temporary standalone configuration before installing or enabling the service. Avoid treating the radio LED entries as extra front-panel channels.
