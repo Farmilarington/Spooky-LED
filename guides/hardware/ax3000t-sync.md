@@ -28,3 +28,7 @@ This demonstrates a successful foreground prototype test on a second target, inc
 ## Follow-up Breath and CPU test
 
 With the original controller confirmed inactive, the same finite prototype ran `breath 5` without a reported error, then `breath 10` in the background. Two 10-second aggregate `/proc/stat` samples (busy excluding idle and iowait) gave 0.76% at baseline and 1.41% with the animation, a difference of +0.65 percentage points. The worker passed `kill -0` after the active sample, completed with exit status 0, and both selected brightness attributes read 0. The original controller was restarted and status returned to running. Visual appearance of Breath specifically was not separately described in the submitted follow-up. These short system-wide samples are not isolated worker CPU accounting. The Mi Router 4 measurement used a shorter waveform, so the two results are not a controlled cross-platform benchmark. No cancellation test or memory benchmark on AX3000T was supplied.
+
+## Service stop and restoration — PASS
+
+The tester explicitly confirmed the existing Spooky LED service stop and restoration checks. The submitted terminal log shows two complete stop/start cycles: `stop` followed by `status` = `inactive`, and `start` followed by `status` = `running`. This is a pass for the existing service lifecycle during the isolated prototype experiment, not a test of a future integrated Sync Engine daemon. Interruption of the prototype via Ctrl+C on AX3000T remains a separate check.

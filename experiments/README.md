@@ -5,3 +5,5 @@ Not installed, packaged or called by Spooky LED 0.7.0. Use only on the tested Mi
 Mock test: `sh tests/sync-prototype.test.sh`. Mi Router 4: all five finite modes and Ctrl+C cleanup reported working by the tester. AX3000T: four foreground modes completed without reported errors and displayed correctly according to the tester; existing service restored to running. Exact latency, repeated effect handoff and daemon integration remain pending.
 
 AX3000T follow-up: Breath completed (exit 0 on ten-repeat run), both brightness values returned to zero, and original service restarted. Ten-second CPU samples: 0.76% idle / 1.41% active (+0.65 percentage points). See [hardware report](../guides/hardware/ax3000t-sync.md) for limitations.
+
+Existing AX3000T service stop and restoration: PASS (two inactive/running cycles in the terminal log, explicitly confirmed by the tester). Integrated Sync Engine service lifecycle remains pending.
