@@ -13,7 +13,7 @@ done
 cp experiments/controller-test.conf "$SPOOKY_CONF"
 sed -i 's/^ENGINE=.*/ENGINE=auto/;s/^POLL_SECONDS=.*/POLL_SECONDS=1/;s/^SSH_COLOR=.*/SSH_COLOR=white/;s/^SSH_EFFECT=.*/SSH_EFFECT=wave/' "$SPOOKY_CONF"
 run() { busybox ash experiments/controller-test.sh "$@"; }
-grep -Fxq 'OWNER=$' experiments/controller-test.sh
+grep -Fxq "$(printf 'OWNER=%s%s' '$' '$')" experiments/controller-test.sh || { echo 'Invalid owner assignment'; exit 1; }
 run check
 run doctor > "$tmp/doctor"
 grep -q 'NORMAL: blue / heartbeat (sync)' "$tmp/doctor"
