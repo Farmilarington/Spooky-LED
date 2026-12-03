@@ -89,3 +89,5 @@ jobs:
           busybox ash tests/palette-candidate.test.sh
       - name: Validate optional red channel in controller
         run: busybox ash tests/controller-red.test.sh
+      - name: Validate experimental Next Lab configurator
+        run: node tests/next-configurator.test.js
