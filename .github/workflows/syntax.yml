@@ -91,3 +91,10 @@ jobs:
         run: busybox ash tests/controller-red.test.sh
       - name: Validate experimental Next Lab configurator
         run: node tests/next-configurator.test.js
+      - name: Validate experimental Next Lab LuCI draft
+        run: |
+          busybox ash -n experiments/luci-next/install.sh
+          busybox ash -n experiments/luci-next/uninstall.sh
+          busybox ash -n experiments/luci-next/root/usr/libexec/rpcd/spooky-next
+          node --check experiments/luci-next/root/www/luci-static/resources/view/spooky-next/settings.js
+          node tests/luci-next.test.js
