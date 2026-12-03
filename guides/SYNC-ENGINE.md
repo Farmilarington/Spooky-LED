@@ -113,3 +113,7 @@ The experimental controller accepts RED_LED (empty by default). Explicitly enabl
 ### Integrated red channel hardware gate — PASS
 
 Mi Router 4 tester reported success for the optional RED_LED controller and requested mixed-color event/cleanup sequence. No raw terminal log supplied. CI [46993394426](https://github.com/Farmilarington/Spooky-LED/actions/runs/46993394426) passed all checks, including optional red and legacy pair isolation. Next gate: verify the same controller revision on AX3000T with the existing configuration and RED_LED unset; then prepare hardware-aware configuration/UI integration. Production 0.7.0 remains unchanged. Three-channel procd restart and long-running supervision are still pending.
+
+### Optional-red candidate pair regression — PASS
+
+AX3000T tester reported success for the standalone two-channel regression sequence on candidate 384cdc1, after the Mi Router 4 optional-red trial. Individual logs were not supplied. Both hardware configurations now have user-confirmed runtime trials, supported by passing mock CI. Next stage: design a hardware-aware configuration schema and preview/UI changes without replacing production 0.7.0. Production integration, three-channel procd lifecycle, long-running supervision and package install/upgrade tests remain pending.
