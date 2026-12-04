@@ -98,3 +98,5 @@ jobs:
           busybox ash -n experiments/luci-next/root/usr/libexec/rpcd/spooky-next
           node --check experiments/luci-next/root/www/luci-static/resources/view/spooky-next/settings.js
           node tests/luci-next.test.js
+      - name: Validate experimental Next Lab persistence schema
+        run: busybox ash tests/luci-next-config.test.sh

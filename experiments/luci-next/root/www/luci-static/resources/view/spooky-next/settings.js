@@ -33,19 +33,31 @@ function engineHint(v,c,e){if(c==='off'||e==='off'||e==='steady')return 'Kernel 
 function previewFrames(c,e,v){if(c==='off'||e==='off')return [['000',1000]];if(nativeOnly.includes(e))return [];if(e==='alternate')return [['100',600],['010',600]];return sequence(e,v,true).map(([on,ms])=>[on?masks[c]:'000',ms]);}
 // NEXT CORE END
 
-var inventory=rpc.declare({object:'spooky-next',method:'inventory',expect:{'':{}},reject:true});
+var call=(method,params)=>rpc.declare({object:'spooky-next',method,params:params||[],expect:{'':{}},reject:true});
+var inventory=call('inventory'),get=call('get'),save=call('save',['settings','revision']),restore=call('restore',['revision']);
 return view.extend({
-    load:function(){return inventory().catch(function(){return {ok:false,leds:[]};});},
+    load:function(){return Promise.all([inventory().catch(()=>({ok:false,leds:[]})),get().catch(()=>({ok:false}))]).then(([inv,stored])=>({...inv,stored}));},
     render:function(data){
-        var v={...defaults}, leds=Array.isArray(data.leds)?data.leds:[], preview='NORMAL', timer=null, playing=false;
+        var stored=data.stored||{}, ready=stored.ok===true, revision=stored.revision, backup=stored.backup===true, busy=false, v={...defaults,...(ready?stored.settings:{})}, saved={...v}, leds=Array.isArray(data.leds)?data.leds:[], preview='NORMAL', timer=null, playing=false;
         var panel=E('div',{}), hardware=E('div',{}), pal=E('div',{}), cards=E('div',{}), styles=E('div',{}), adv=E('div',{}), status=E('p',{'role':'status','aria-live':'polite'}), desc=E('p',{}), hwStatus=E('p',{}), lamp=E('span',{'style':'display:block;margin:48px auto 12px;width:50px;height:7px;border-radius:6px;background:#435064'}), output=E('textarea',{'class':'cbi-input-text','rows':12,'readonly':'readonly','style':'width:100%;font-family:monospace','aria-label':'Generated configuration'}), chooser=E('select',{'aria-label':'Preview profile'});
-        function button(label,fn){var b=E('button',{'type':'button','class':'cbi-button cbi-button-action','style':'margin:4px'},label);b.addEventListener('click',fn);return b;}
+        function button(label,fn){var b=E('button',{'type':'button','class':'cbi-button cbi-button-action','style':'margin:4px'},label);b.addEventListener('click',function(){if(!busy)return fn();});return b;}
         function clear(n){while(n.firstChild)n.removeChild(n.firstChild);}
         function text(tag,s){return E(tag,{},s);}
         function section(title,children){return E('div',{'class':'cbi-section'},[text('h3',title)].concat(children));}
         function setOptions(n,values,current){clear(n);var opts=values.includes(current)?values:[current].concat(values);opts.forEach(function(x){n.appendChild(E('option',{'value':x},x||'(off)'));});n.value=current;}
-        function field(k,values){var n=E(values?'select':'input',{'class':'cbi-input-text','aria-label':k,'style':'max-width:100%;width:100%'});if(values)setOptions(n,values,v[k]);else n.value=v[k];n.addEventListener('change',function(){v[k]=n.value;refresh();});return E('label',{'style':'display:block;margin:8px;min-width:140px'},[text('span',k),n]);}
+        function field(k,values){var n=E(values?'select':'input',{'class':'cbi-input-text','aria-label':k,'style':'max-width:100%;width:100%'});if(values)setOptions(n,values,v[k]);else n.value=v[k];n.disabled=busy;n.addEventListener('change',function(){if(busy)return;v[k]=n.value;refresh();});return E('label',{'style':'display:block;margin:8px;min-width:140px'},[text('span',k),n]);}
         var playBtn=button('Play',play),pauseBtn=button('Stop',function(){stop();previewLabel();}),copyBtn=button('Copy config',function(){if(errors().length)return;if(typeof navigator!=='undefined'&&navigator.clipboard){navigator.clipboard.writeText(output.value).then(function(){status.textContent='Copied.';},function(){output.select();status.textContent='Copy selected text manually.';});}else{output.select();status.textContent='Copy selected text manually.';}});
+        var saveBtn=button('Save draft',()=>mutate(false)),restoreBtn=button('Restore previous',()=>{if(typeof window!=='undefined'&&!window.confirm('Replace draft with previous saved version?'))return;mutate(true);}),discardBtn=button('Discard edits',()=>{v={...saved};refresh();});
+        function dirty(){return Object.keys(defaults).some(k=>v[k]!==saved[k]);}
+        function mutate(revert){
+            if(busy||!ready||(!revert&&errors().length)||(revert&&!backup))return;
+            busy=true;refresh();var snapshot={...v};
+            return (revert?restore(revision):save(JSON.stringify(snapshot),revision)).then(r=>{
+                if(!r||!r.ok)throw Error(r&&r.message||'RPC failed');
+                revision=r.revision;backup=r.backup===true;saved={...r.settings};v={...saved};
+                busy=false;refresh();status.textContent=revert?'Previous configuration restored. Not applied.':'Saved to /etc/spooky-next.conf. Not applied.';
+            }).catch(e=>{busy=false;refresh();status.textContent='Save/restore failed: '+e.message;});
+        }
         function paint(m){var c=Object.keys(masks).find(k=>masks[k]===m)||'off';lamp.style.background=swatches[c];lamp.style.boxShadow=m==='000'?'none':'0 0 18px '+swatches[c];}
         function stop(){playing=false;clearTimeout(timer);timer=null;pauseBtn.disabled=true;paint('000');}
         function previewLabel(){var c=v[preview+'_COLOR'],e=v[preview+'_EFFECT'];desc.textContent=c+' / '+e+' · '+engineHint(v,c,e);playBtn.disabled=errors().length>0||nativeOnly.includes(e);}
@@ -60,19 +72,19 @@ return view.extend({
             Object.keys(presets).forEach(function(n){var b=button(n,function(){v=applyPreset(v,n);refresh();});try{applyPreset(v,n);}catch(e){b.disabled=true;}styles.appendChild(b);});
             profiles.forEach(function(p){var c=v[p+'_COLOR'],e=v[p+'_EFFECT'];cards.appendChild(E('div',{'style':'padding:12px;border:1px solid #8793a366;border-radius:8px;margin:6px;min-width:220px;flex:1'},[text('strong',p),field(p+'_COLOR',allowedColors(v)),field(p+'_EFFECT',allowedEffects(v,c)),text('p',engineHint(v,c,e)),button('Preview '+p,function(){preview=p;chooser.value=p;stop();previewLabel();})]));});
             Object.keys(defaults).filter(k=>!['BLUE_LED','ORANGE_LED','RED_LED','ENGINE','MONITOR_MODE'].includes(k)&&!profiles.some(p=>k===p+'_COLOR'||k===p+'_EFFECT')).forEach(k=>adv.appendChild(field(k,null)));
-            var bad=errors();status.textContent=bad.length?'Invalid / incompatible: '+bad.join(', '):'Draft passes schema and available inventory checks. No settings have been applied.';output.value=bad.length?'':buildConfig(v);copyBtn.disabled=bad.length>0;previewLabel();
+            var bad=errors();status.textContent=bad.length?'Invalid / incompatible: '+bad.join(', '):'Draft passes schema and available inventory checks. No settings have been applied.';output.value=bad.length?'':buildConfig(v);copyBtn.disabled=bad.length>0||busy;saveBtn.disabled=!ready||data.ok!==true||bad.length>0||busy;restoreBtn.disabled=!ready||!backup||busy;discardBtn.disabled=busy||!dirty();previewLabel();if(!ready)status.textContent='Saved configuration unavailable. Export only; reload after checking RPC.';
         }
         setOptions(chooser,profiles,preview);chooser.addEventListener('change',function(){preview=chooser.value;stop();previewLabel();});
         var router=E('div',{'style':'margin:12px auto;width:210px;height:80px;background:#9aa8bb;border-radius:12px;overflow:hidden'},[lamp]);
         panel.appendChild(text('h2','Spooky LED / Next Lab'));
-        panel.appendChild(text('p','Experimental configuration draft for candidate 384cdc1. No service control, no save to router, no change to 0.7.0. Preview is schematic; validate physical trigger support with doctor.'));
+        panel.appendChild(text('p','Experimental configuration draft for candidate 384cdc1. Save draft to /etc/spooky-next.conf only. No service control, no change to 0.7.0. Preview is schematic; validate physical trigger support with doctor.'));
         panel.appendChild(section('Hardware',[button('AX3000T · 2 LED',function(){Object.assign(v,{BLUE_LED:'blue:status',ORANGE_LED:'yellow:status',RED_LED:''});refresh();}),button('Mi Router 4 · 3 LED',function(){Object.assign(v,{BLUE_LED:'blue:status',ORANGE_LED:'yellow:status',RED_LED:'red:status'});refresh();}),hardware,hwStatus,pal,E('details',{},[text('summary','Raw LED inventory')].concat(leds.map(x=>text('p',x.name+' · max='+x.max+' · '+x.triggers))))]));
         panel.appendChild(section('Animation preview',[chooser,router,desc,playBtn,pauseBtn]));
         panel.appendChild(section('Presets',[styles]));
         cards.style.display='flex';cards.style.flexWrap='wrap';
         panel.appendChild(section('Event profiles',[cards]));
         panel.appendChild(E('details',{},[text('summary','Advanced settings'),adv]));
-        panel.appendChild(section('Export draft',[status,copyBtn,button('Reset draft',function(){v={...defaults};refresh();}),output]));
+        panel.appendChild(section('Save / export draft',[status,saveBtn,restoreBtn,discardBtn,copyBtn,button('Reset draft',function(){v={...defaults};refresh();}),output]));
         refresh();return panel;
     },
     handleSave:null,handleSaveApply:null,handleReset:null

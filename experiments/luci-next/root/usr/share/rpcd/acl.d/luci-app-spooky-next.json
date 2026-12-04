@@ -1,10 +1,19 @@
 {
   "luci-app-spooky-next": {
-    "description": "Read LED inventory for experimental configuration draft",
+    "description": "Read LED inventory and manage isolated Next Lab draft",
     "read": {
       "ubus": {
         "spooky-next": [
-          "inventory"
+          "inventory",
+          "get"
+        ]
+      }
+    },
+    "write": {
+      "ubus": {
+        "spooky-next": [
+          "save",
+          "restore"
         ]
       }
     }

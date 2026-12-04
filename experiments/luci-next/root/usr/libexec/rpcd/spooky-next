@@ -1,21 +1,101 @@
 #!/bin/sh
-# Read-only inventory, no client-provided paths and no execution of config text.
+# Fixed paths and allowlisted RPC methods. Never source user-supplied config.
+set -f
 case "$1:$2" in
-    list:*) echo '{"inventory":{}}'; exit 0;;
-    call:inventory) :;;
+    list:*) echo '{"inventory":{},"get":{},"save":{"settings":"","revision":""},"restore":{"revision":""}}'; exit 0;;
+    call:inventory|call:get|call:save|call:restore) :;;
     *) exit 1;;
 esac
 . /usr/share/libubox/jshn.sh || exit 1
-json_init
-json_add_boolean ok 1
-json_add_array leds
-for d in /sys/class/leds/*; do
-    [ -d "$d" ] || continue
-    json_add_object ''
-    json_add_string name "${d##*/}"
-    json_add_string max "$(cat "$d/max_brightness" 2>/dev/null)"
-    json_add_string triggers "$(cat "$d/trigger" 2>/dev/null)"
+. /usr/share/spooky-next/config-lib.sh || exit 1
+CONF=/etc/spooky-next.conf
+BAK=/etc/spooky-next.conf.bak
+DEFAULT=/usr/share/spooky-next/default.conf
+LOCK=/tmp/spooky-next-config.lock
+reply() { json_init; json_add_boolean ok "$1"; json_add_string message "$2"; json_dump; exit 0; }
+revision() {
+    if [ -f "$CONF" ] && [ ! -L "$CONF" ]; then
+        local sum
+        sum=$(sha256sum "$CONF") || return 1
+        echo "${sum%% *}"
+    elif [ ! -e "$CONF" ] && [ ! -L "$CONF" ]; then echo default
+    else return 1; fi
+}
+load_current() {
+    if [ -e "$CONF" ] || [ -L "$CONF" ]; then load_next "$CONF"; else load_next "$DEFAULT"; fi
+}
+emit_config() {
+    local key value rev
+    rev=$(revision) || reply 0 'Cannot read revision.'
+    load_current && validate_cross || reply 0 'Saved configuration invalid. Repair via SSH.'
+    json_init; json_add_boolean ok 1; json_add_string revision "$rev"
+    if [ -f "$BAK" ] && [ ! -L "$BAK" ]; then json_add_boolean backup 1; else json_add_boolean backup 0; fi
+    json_add_object settings
+    for key in $KEYS; do eval "value=\${$key-}"; json_add_string "$key" "$value"; done
     json_close_object
-done
-json_close_array
-json_dump
+    json_dump
+}
+acquire() {
+    umask 077
+    mkdir "$LOCK" 2>/dev/null || reply 0 'Configuration busy or stale lock.'
+    tmp=''; backup_tmp=''
+    trap '[ -z "$tmp" ] || rm -f "$tmp"; [ -z "$backup_tmp" ] || rm -f "$backup_tmp"; rmdir "$LOCK"' EXIT
+    trap 'exit 1' TERM INT HUP
+}
+case "$2" in
+    inventory)
+        json_init; json_add_boolean ok 1; json_add_array leds
+        set +f
+        for d in /sys/class/leds/*; do
+            [ -d "$d" ] || continue
+            json_add_object ''
+            json_add_string name "${d##*/}"
+            json_add_string max "$(cat "$d/max_brightness" 2>/dev/null)"
+            json_add_string triggers "$(cat "$d/trigger" 2>/dev/null)"
+            json_close_object
+        done
+        json_close_array; json_dump;;
+    get) acquire; emit_config;;
+    save|restore)
+        # Limit the bytes read, including hostile oversized requests.
+        request=$(head -c 32769)
+        [ "${#request}" -le 32768 ] || reply 0 'Request too large.'
+        json_load "$request" || reply 0 'Invalid JSON.'
+        json_get_type kind revision
+        [ "$kind" = string ] || reply 0 'Missing revision.'
+        json_get_var expected revision
+        if [ "$2" = save ]; then
+            json_get_type kind settings
+            [ "$kind" = string ] || reply 0 'Missing settings.'
+            json_get_var payload settings
+            [ "${#payload}" -le 16384 ] || reply 0 'Settings too large.'
+            json_load "$payload" || reply 0 'Invalid settings.'
+            json_get_keys supplied
+            for key in $supplied; do valid_key "$key" || reply 0 'Unknown field.'; done
+            for key in $KEYS; do
+                json_get_type kind "$key"
+                [ "$kind" = string ] || reply 0 "Missing or invalid: $key"
+                json_get_var value "$key"
+                valid_value "$key" "$value" || reply 0 "Invalid value: $key"
+                export "$key=$value"
+            done
+        fi
+        acquire
+        current=$(revision) || reply 0 'Cannot read current revision.'
+        [ "$expected" = "$current" ] || reply 0 'Configuration changed. Reload page.'
+        [ ! -L "$BAK" ] || reply 0 'Unsafe backup path.'
+        if [ "$2" = restore ]; then load_next "$BAK" || reply 0 'Backup missing or invalid.'; fi
+        validate_cross || reply 0 'Incompatible configuration.'
+        validate_hardware /sys/class/leds || reply 0 'LED channels missing or incompatible.'
+        if [ "$ENGINE" = sync ]; then
+            [ -x /usr/libexec/sleep-coreutils ] && /usr/libexec/sleep-coreutils 0.01 || reply 0 'Sync needs fractional sleep helper.'
+        fi
+        tmp=$(mktemp /etc/spooky-next.conf.XXXXXX) || reply 0 'Cannot create temporary config.'
+        write_next > "$tmp" && sh -n "$tmp" || reply 0 'Cannot write configuration.'
+        # Keep previous version; on first save, back up defaults. Restore swaps versions.
+        backup_tmp=$(mktemp /etc/spooky-next.backup.XXXXXX) || reply 0 'Cannot create backup.'
+        if [ "$current" = default ]; then src=$DEFAULT; else src=$CONF; fi
+        cp "$src" "$backup_tmp" && chmod 600 "$backup_tmp" && mv -f "$backup_tmp" "$BAK" || reply 0 'Backup failed; config unchanged.'
+        mv -f "$tmp" "$CONF" || reply 0 'Cannot replace configuration.'
+        emit_config;;
+esac
