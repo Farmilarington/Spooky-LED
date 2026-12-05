@@ -62,7 +62,7 @@ return view.extend({
         function stop(){playing=false;clearTimeout(timer);timer=null;pauseBtn.disabled=true;paint('000');}
         function previewLabel(){var c=v[preview+'_COLOR'],e=v[preview+'_EFFECT'];desc.textContent=c+' / '+e+' · '+engineHint(v,c,e);playBtn.disabled=errors().length>0||nativeOnly.includes(e);}
         function play(){stop();if(errors().length)return;var frames=previewFrames(v[preview+'_COLOR'],v[preview+'_EFFECT'],v);if(!frames.length)return;playing=true;playBtn.disabled=true;pauseBtn.disabled=false;var i=0;function frame(){if(!playing)return;/* detached view must not keep animating */if(lamp.isConnected===false){stop();return;}var f=frames[i++%frames.length];paint(f[0]);timer=setTimeout(frame,f[1]);}frame();}
-        function errors(){var bad=validate(v);if(data.ok===true){var selected=[v.BLUE_LED,v.ORANGE_LED].concat(v.RED_LED?[v.RED_LED]:[]);for(var name of selected){var led=leds.find(x=>x.name===name);if(!led||!String(led.triggers).replace(/[\[\]]/g,' ').split(/\s+/).includes('none')||(v.RED_LED&&String(led.max)!=='1'))bad.push('LED '+name);}}return [...new Set(bad)];}
+        function errors(){var bad=validate(v);if(data.ok===true){var selected=[v.BLUE_LED,v.ORANGE_LED].concat(v.RED_LED?[v.RED_LED]:[]);for(var name of selected){var led=leds.find(x=>x.name===name);if(!led||!String(led.triggers).replace(/[\[\]]/g,' ').split(/\s+/).includes('none')||((v.RED_LED||v.ENGINE==='sync')&&String(led.max)!=='1'))bad.push('LED '+name);}}return [...new Set(bad)];}
         function refresh(){
             stop();clear(hardware);clear(pal);clear(cards);clear(styles);clear(adv);
             var names=leds.filter(x=>/^(?:[^:]+:)?(?:blue|yellow|orange|amber|red):(?:status|system|power)$/.test(x.name)).map(x=>x.name);
