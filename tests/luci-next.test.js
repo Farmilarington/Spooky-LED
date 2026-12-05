@@ -21,7 +21,7 @@ let calls=[],revision='default',backup=false,fail=false;
 const initial=Object.fromEntries(fs.readFileSync('experiments/controller-test.conf','utf8').split('\n').filter(l=>/^[A-Z_]+=/.test(l)).map(l=>{const i=l.indexOf('=');return[l.slice(0,i),l.slice(i+1).replace(/^'(.*)'$/,'$1')];}));
 let stored={...initial},previous={...initial};
 const response=()=>({ok:true,settings:{...stored},revision,backup});
-const rpc={declare:opts=>{assert.equal(opts.object,'spooky-next');return (...args)=>{calls.push(opts.method);if(opts.method==='inventory')return Promise.resolve({ok:true,leds:['blue','yellow','red'].map(c=>({name:c+':status',max:'1',triggers:'[none] timer heartbeat pattern'}))});if(opts.method==='get')return Promise.resolve(response());if(fail)return Promise.resolve({ok:false,message:'test failure'});if(opts.method==='save'){assert.equal(args[1],revision);previous=stored;stored=JSON.parse(args[0]);}else if(opts.method==='restore'){assert.equal(args[0],revision);[stored,previous]=[previous,stored];}else throw Error('unexpected RPC');revision='rev'+calls.length;backup=true;return Promise.resolve(response());};}};
+const rpc={declare:opts=>{assert.equal(opts.object,'spooky-next');return (...args)=>{calls.push(opts.method);if(opts.method==='inventory')return Promise.resolve({ok:true,leds:['blue','yellow','red'].map(c=>({name:c+':status',max:'1',triggers:'[none] timer heartbeat pattern'})).concat([{name:'blue:power',max:'255',triggers:'[none] timer heartbeat pattern'}])});if(opts.method==='get')return Promise.resolve(response());if(fail)return Promise.resolve({ok:false,message:'test failure'});if(opts.method==='save'){assert.equal(args[1],revision);previous=stored;stored=JSON.parse(args[0]);}else if(opts.method==='restore'){assert.equal(args[0],revision);[stored,previous]=[previous,stored];}else throw Error('unexpected RPC');revision='rev'+calls.length;backup=true;return Promise.resolve(response());};}};
 const view=new Function('view','rpc','E','navigator',source)({extend:x=>x},rpc,E,{});
 (async()=>{const root=view.render(await view.load());
 function all(){const out=[];function visit(n){if(!n||typeof n!=='object')return;out.push(n);n.children.forEach(visit);}visit(root);return out;}
@@ -30,6 +30,11 @@ const field=s=>all().find(n=>n.attrs['aria-label']===s);
 const click=s=>{const b=button(s);assert(b&&!b.disabled);b.events.click();};
 const change=(k,v)=>{const n=field(k);assert(n);n.value=v;n.events.change();};
 assert(button('Crimson Ghost').disabled);
+// A dimmable pair is allowed by Kernel, but explicit Sync requires binary LEDs.
+change('BLUE_LED','blue:power');assert(!button('Save draft').disabled);
+change('ENGINE','sync');assert(button('Save draft').disabled);assert(button('Copy config').disabled);assert.equal(field('Generated configuration').value,'');
+change('ENGINE','kernel');assert(!button('Save draft').disabled);
+click('Reset draft');
 assert.equal(all().filter(n=>['input','select'].includes(n.tag)&&n.attrs['aria-label']!=='Preview profile').length,58);
 click('Mi Router 4 · 3 LED');change('ENGINE','auto');click('Crimson Ghost');
 assert(field('Generated configuration').value.includes("RED_LED='red:status'"));
