@@ -23,4 +23,11 @@ NORMAL_EFFECT=heartbeat; echo 255 > "$tmp/red:status/max_brightness"; if validat
 if valid_value RED_LED '../../etc/passwd'; then exit 1; fi
 if valid_value NORMAL_COLOR '$(touch /tmp/owned)'; then exit 1; fi
 cp "$conf" "$tmp/bad"; echo "RED_LED='red:status'" >> "$tmp/bad"; if load_next "$tmp/bad"; then exit 1; fi
+# Without a third channel, dimmable hardware is allowed in Kernel, not Sync.
+load_next "$conf"
+echo 255 > "$tmp/blue:status/max_brightness"
+ENGINE=kernel
+validate_cross && validate_hardware "$tmp"
+ENGINE=sync
+if validate_hardware "$tmp"; then exit 1; fi
 echo 'PASS server literal schema, channel and compatibility checks'
