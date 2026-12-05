@@ -22,5 +22,14 @@ One lightweight OpenWrt controller, one service and one configuration. Adapt to 
 ## Working rules
 Use small reviewable changes and regression tests; preserve working installations; distinguish mocked CI, user-reported observations and log-supported hardware tests. Never simulate a failure by interrupting a production network. No production service replacement until the relevant gates pass. Keep the next action and evidence in this file or linked reports.
 
+## Development workflow
+- Commit directly to `main`, as in the original project history; no new development branches or pull requests. Keep experimental changes isolated from the installed controller, run CI, then perform bounded hardware tests and record evidence in the existing guides.
+- The maintainer usually tests over Termius on an iPhone. Provide short, individually copyable BusyBox ash commands, preferably one command per block. Avoid large pasted scripts, heredocs, long chains and Bash-only syntax. For complex tests, commit a reviewed standalone script to `experiments/`, test it in CI and give separate download, syntax-check and execution commands pinned to the exact commit. Explain expected output, side effects and rollback before execution. Stop at failed checks; never ask to paste secrets.
+
+## Versioning
+- Current public baseline: `0.7.0`, experimental beta; OpenWrt package release `1`. A commit or isolated experiment is not a new product release. Identify experiments by descriptive test name plus exact commit SHA.
+- Use MAJOR.MINOR.PATCH semantics: PATCH for compatible fixes; MINOR for coherent feature milestones; MAJOR for incompatible stable API/config changes. During 0.x development, explicitly document any incompatible changes and migrations. Proposed next feature milestone: `0.8.0`, subject to integration and acceptance gates; do not bump merely for experiments, docs or CI fixes.
+- Distinguish application version from OpenWrt package revision (`PKG_RELEASE`); packaging-only changes may increment the package revision, and a new application version resets it to 1. Keep package metadata, release notes, public documentation and download references consistent. Use prerelease labels/tags only when the corresponding build and package-manager ordering have been verified; never claim an unpublished release exists.
+
 ## Next action
-Review the proposed Next Lab validation fix, confirm CI, then verify the isolated persistence flow on a spare Mi Router 4. Record the exact tested commit and results before connecting the draft to any runtime service.
+Next Lab client/server Sync validation fix is in main at `b8fefd6c3f5e` and [CI passed](https://github.com/Farmilarington/Spooky-LED/actions/runs/47517393898). Verify the isolated persistence flow on a spare Mi Router 4, using short mobile-friendly commands. Record the exact tested commit and results before connecting the draft to any runtime service.
