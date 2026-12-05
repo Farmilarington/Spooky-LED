@@ -48,5 +48,12 @@ The stable product must be usable by an OpenWrt owner who does not understand sh
 - All release assets, package metadata, installation instructions and UI version agree. CI and hardware evidence recorded by exact revision. No 1.0.0 release until these gates pass; a green mock suite alone is insufficient.
 - Treat the offline web configurator as a complementary design/preview tool, not a second controller or mandatory step for installation. The installed LuCI interface is the primary apply path.
 
+## Documentation: open development and stable user guide
+- Keep the repository and development history public and technically detailed, in the established style: source, experiments, failed and successful tests, exact revisions, hardware observations, limitations, compatibility reports, architecture decisions and regression evidence. Continue updating the existing experiment and hardware guides; do not replace them with simplified marketing material or hide them when 1.0.0 ships.
+- Provide a separate, versioned beginner-facing Stable Quick Start, linked prominently from the official website and README, in Russian, English and Simplified Chinese. Keep the stable instructions tied to tested release assets, distinct from main-branch experiments.
+- Organize the stable guide as short numbered steps: check compatibility and prerequisites, install the correct package, open LuCI, confirm LEDs, choose a preset, preview, apply, verify, and recover/update/uninstall if necessary. Use screenshots of the actual released UI, short individually copyable commands only where needed, expected results and plain-language troubleshooting. No manual configuration file editing or shell commands for ordinary post-install settings.
+- Advanced configuration, CLI reference, developer documentation and experimental test procedures remain separately accessible and fully documented. Link to them without making them required reading for a beginner.
+- Preserve the existing repository structure and documentation style; add the stable guide when the real release workflow is validated. Do not present untested installation or UI steps as production-ready.
+
 ## Next action
 Next Lab client/server Sync validation fix is in main at `b8fefd6c3f5e` and [CI passed](https://github.com/Farmilarington/Spooky-LED/actions/runs/47517393898). Verify the isolated persistence flow on a spare Mi Router 4, using short mobile-friendly commands. Record the exact tested commit and results before connecting the draft to any runtime service.
